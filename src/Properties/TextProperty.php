@@ -41,7 +41,6 @@ class TextProperty extends Property
 
         $replacements = [
             '\\' => '\\\\',
-            '"' => '\\"',
             ',' => '\\,',
             ';' => '\\;',
             "\n" => '\\n',
