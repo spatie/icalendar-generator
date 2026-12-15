@@ -91,8 +91,8 @@ class TimezoneTransitionsResolver
 
     protected function resolveOffset(int $offset): DateInterval
     {
-        $hours = (int) floor($offset / 3600);
-        $minutes = abs(intdiv($offset, 60) % 60);
+        $hours = intdiv($offset, 3600);
+        $minutes = intdiv($offset, 60) % 60;
 
         return $this->resolveInterval($hours, $minutes);
     }

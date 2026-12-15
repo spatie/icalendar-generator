@@ -93,6 +93,30 @@ test('it can work with funny timezones', function () {
     assertEquals(createOffset(13, 45), $transition->offsetTo);
 });
 
+test('it can work with negative offsets that are not whole hours', function () {
+    $resolver = new TimezoneTransitionsResolver(
+        new DateTimeZone('America/St_Johns'),
+        new DateTime('2024-01-01'),
+        new DateTime('2024-01-01')
+    );
+
+    $transitions = $resolver->getTransitions();
+
+    /** @var \Spatie\IcalendarGenerator\Timezones\TimezoneTransition $first */
+    $transition = $transitions[0];
+    assertEquals('2023-11-05T02:00:00', $transition->start->format('Y-m-d\TH:i:s'));
+    assertEquals(TimezoneEntryType::Standard, $transition->type);
+    assertEquals(createOffset(2, 30, true), $transition->offsetFrom);
+    assertEquals(createOffset(3, 30, true), $transition->offsetTo);
+
+    /** @var \Spatie\IcalendarGenerator\Timezones\TimezoneTransition $first */
+    $transition = $transitions[1];
+    assertEquals('2024-03-10T02:00:00', $transition->start->format('Y-m-d\TH:i:s'));
+    assertEquals(TimezoneEntryType::Daylight, $transition->type);
+    assertEquals(createOffset(3, 30, true), $transition->offsetFrom);
+    assertEquals(createOffset(2, 30, true), $transition->offsetTo);
+});
+
 test('it can use UTC as timezone', function () {
     $resolver = new TimezoneTransitionsResolver(
         new DateTimeZone('UTC'),
