@@ -22,6 +22,19 @@ test('it can create an alert at a date', function () {
         });
 });
 
+test('it writes a zoned absolute trigger in UTC', function () {
+    $trigger = new DateTime('2026-05-16 00:15:00', new DateTimeZone('Europe/Brussels'));
+    $alert = Alert::date($trigger, 'Reminder');
+
+    PropertyExpectation::create($alert->resolvePayload(), 'TRIGGER')
+        ->expectBuilt('TRIGGER;VALUE=DATE-TIME:20260515T221500Z');
+
+    PropertyExpectation::create($alert->withoutTimezone()->resolvePayload(), 'TRIGGER')
+        ->expectBuilt('TRIGGER;VALUE=DATE-TIME:20260516T001500');
+
+    expect($trigger->getTimezone()->getName())->toBe('Europe/Brussels');
+});
+
 test('it can create an alert without timezone at a date', function () {
     $trigger = new DateTime('16 may 2019');
 
