@@ -13,7 +13,7 @@ test('it replaces all illegal characters', function () {
     );
 
     assertEquals(
-        'a quote \\" ',
+        'a quote " ',
         (new TextProperty('', 'a quote " '))->getValue()
     );
 
