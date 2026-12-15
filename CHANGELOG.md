@@ -2,6 +2,19 @@
 
 All notable changes to `icalendar-generator` will be documented in this file
 
+## 3.3.4 - 2026-12-15
+
+### What's changed
+
+- Keep double quotes literal in calendar TEXT values, including SUMMARY, DESCRIPTION, and LOCATION, as required by RFC 5545 section 3.3.11. This removes the invalid backslash escape before double quotes. Thanks to @mokshupadhyay for #177.
+- Fix the Todo examples in the README. Thanks to @manch1915 for #179.
+
+Backslash, comma, semicolon, and newline escaping is unchanged. Parameter encoding is unchanged. No public API or dependency changes. Requires PHP 8.4 or higher.
+
+Validation: 187 tests (558 assertions), PHPStan, and styling pass locally with both lowest and stable dependencies on PHP 8.4. The quote regression test fails without the fix and passes with it. All eight checks pass on both the PR and the merged commit, covering lowest and stable dependencies on PHP 8.4, 8.5, and 8.6, plus PHPStan and styling.
+
+**Full changelog**: https://github.com/spatie/icalendar-generator/compare/3.3.3...3.3.4
+
 ## 3.3.3 - 2026-12-15
 
 ### What's changed
