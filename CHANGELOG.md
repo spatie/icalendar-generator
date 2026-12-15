@@ -2,6 +2,19 @@
 
 All notable changes to `icalendar-generator` will be documented in this file
 
+## 3.3.3 - 2026-12-15
+
+### What's changed
+
+- Fix generated VTIMEZONE offsets for negative fractional-hour timezones. America/St_Johns now emits -03:30 standard time and -02:30 daylight time; Pacific/Marquesas now emits -09:30. Thanks to @samipuro for #178.
+- Add regression coverage for serialized negative and positive half-hour, whole-hour, and zero offsets.
+
+Positive, whole-hour, and zero offsets are unchanged. No public API or dependency changes. Requires PHP 8.4 or higher.
+
+Validation: 187 tests (558 assertions), PHPStan, and styling pass locally. GitHub CI passes with lowest and stable dependencies on PHP 8.4, 8.5, and 8.6, plus PHPStan and styling. Complete VTIMEZONE output comparisons across 419 timezones for the checked 2023-2024 transition window found changes only in the corrected negative fractional-hour offset lines.
+
+**Full changelog**: https://github.com/spatie/icalendar-generator/compare/3.3.2...3.3.3
+
 ## 3.3.2 - 2026-11-06
 
 ### What's changed
@@ -124,7 +137,7 @@ You can find the upgrade notes in `UPGRADING.MD`, should be a smooth update sinc
 
 ### What's Changed
 
-* feat: drop support for PHP < 8.1 by @Chris53897 in https://github.com/spatie/icalendar-generator/pull/136
+* feat: drop support for PHP \< 8.1 by @Chris53897 in https://github.com/spatie/icalendar-generator/pull/136
 * ci: improve ci by @Chris53897 in https://github.com/spatie/icalendar-generator/pull/135
 * Fix timezone issue
 
@@ -291,7 +304,7 @@ You can find the upgrade notes in `UPGRADING.MD`, should be a smooth update sinc
 - add support for not repeating events on specific dates
 - add valueObjects for most used types
 - remove `final` classes
-- remove support for < PHP 7.4
+- remove support for \< PHP 7.4
 - add Psalm typechecking
 
 ## 1.0.6 - 2020-11-26
