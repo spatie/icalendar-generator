@@ -72,13 +72,16 @@ trait HasRRule
         return $this;
     }
 
-    /** @param bool $startsWithTimezone Whether DTSTART is written as a date-time with a timezone or in UTC */
-    protected function resolveRruleProperties(ComponentPayload $payload, bool $startsWithTimezone = false): self
+    /**
+     * @param bool $startsWithTimezone Whether DTSTART is written as a date-time with a timezone or in UTC
+     * @param bool $startsAsDate Whether DTSTART is written as a DATE
+     */
+    protected function resolveRruleProperties(ComponentPayload $payload, bool $startsWithTimezone = false, bool $startsAsDate = false): self
     {
         if ($this->rrule) {
             $property = is_string($this->rrule)
                 ? TextProperty::create('RRULE', $this->rrule)->withoutEscaping()
-                : RRuleProperty::create('RRULE', $this->rrule, $startsWithTimezone);
+                : RRuleProperty::create('RRULE', $this->rrule, $startsWithTimezone, $startsAsDate);
 
             $payload->property($property);
         }

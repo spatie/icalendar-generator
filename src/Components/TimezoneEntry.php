@@ -99,7 +99,7 @@ class TimezoneEntry extends Component
         }
 
         if ($this->rrule) {
-            $payload->property(RRuleProperty::create('RRULE', $this->rrule));
+            $payload->property(RRuleProperty::create('RRULE', $this->rrule, untilInUtc: true));
         }
 
         return $payload;
