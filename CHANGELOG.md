@@ -2,6 +2,19 @@
 
 All notable changes to `icalendar-generator` will be documented in this file
 
+## 3.3.6 - 2026-12-16
+
+### What's changed
+
+- Write recurrence-rule `UNTIL` values in UTC when an event or todo has a UTC or timezone-aware `DTSTART`, as required by RFC 5545 section 3.3.10. This prevents strict calendar readers from rejecting the rule or dropping its last occurrence. Thanks to @codemaster844 for #181.
+- Extend regression coverage for UTC starts, daylight-saving changes, fractional offsets crossing midnight, different start and end timezones, shared recurrence rules, repeated rendering, and caller-date preservation.
+
+Floating components, raw recurrence strings, direct recurrence-rule serialization, and existing all-day output are unchanged. Existing method calls remain compatible. No dependency or PHP requirement changes. Requires PHP 8.4 or higher.
+
+Validation: 219 tests (692 assertions), PHPStan, and styling pass locally with both lowest and stable dependencies on PHP 8.4. Nine targeted regression cases fail without the fix and pass with it. Independent parser checks accept all 12 corrected zoned rules and include their final occurrence. Across 96 full-calendar comparisons, only the 12 intended zoned UNTIL lines change. GitHub CI passes on PHP 8.4, 8.5, and 8.6 with lowest and stable dependencies, plus PHPStan and styling.
+
+**Full changelog**: https://github.com/spatie/icalendar-generator/compare/3.3.5...3.3.6
+
 ## 3.3.5 - 2026-12-16
 
 ### What's changed
