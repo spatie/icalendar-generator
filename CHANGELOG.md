@@ -2,6 +2,19 @@
 
 All notable changes to `icalendar-generator` will be documented in this file
 
+## 3.3.5 - 2026-12-16
+
+### What's changed
+
+- Write zoned absolute alarm triggers as UTC DATE-TIME values, as required by RFC 5545 section 3.8.6.3. The scheduled instant is preserved across timezone offsets and daylight-saving transitions. Thanks to @manch1915 (Levon Oganesian) for #180.
+- Expand regression coverage for mutable and immutable dates, DST boundaries and repeated hours, midnight rollover, negative half-hour offsets, UTC, repeated rendering, and caller-date preservation.
+
+Relative alarms and other date output are unchanged. The explicit `withoutTimezone()` option retains its existing floating-time output. No public API or dependency changes. Requires PHP 8.4 or higher.
+
+Validation: 209 tests (668 assertions), PHPStan and styling pass locally with both lowest and stable dependencies on PHP 8.4. The regression cases fail without the fix. Full-calendar comparisons across 423 timezone forms found changes only in absolute TRIGGER lines, with every UTC value preserving the original instant. GitHub CI passes on PHP 8.4, 8.5 and 8.6 with lowest and stable dependencies, plus PHPStan and styling.
+
+**Full changelog**: https://github.com/spatie/icalendar-generator/compare/3.3.4...3.3.5
+
 ## 3.3.4 - 2026-12-15
 
 ### What's changed
