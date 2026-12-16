@@ -128,10 +128,11 @@ class RRule implements HasTimezones
 
     /**
      * @param bool $untilInUtc Write UNTIL as a UTC time, required when DTSTART has a timezone (RFC 5545 3.3.10)
+     * @param bool $untilAsDate Write UNTIL as a DATE to match a date-only DTSTART
      *
      * @return array<string, string|int>
      */
-    public function compose(bool $untilInUtc = false): array
+    public function compose(bool $untilInUtc = false, bool $untilAsDate = false): array
     {
         $properties = ['FREQ' => $this->frequency->value];
 
@@ -140,9 +141,11 @@ class RRule implements HasTimezones
         }
 
         if ($this->until !== null) {
-            $properties['UNTIL'] = $untilInUtc
-                ? DateTimeImmutable::createFromInterface($this->until)->setTimezone(new DateTimeZone('UTC'))->format('Ymd\THis\Z')
-                : DateTimeValue::create($this->until, true)->format();
+            $properties['UNTIL'] = match (true) {
+                $untilAsDate => DateTimeValue::create($this->until, false)->format(),
+                $untilInUtc => DateTimeImmutable::createFromInterface($this->until)->setTimezone(new DateTimeZone('UTC'))->format('Ymd\THis\Z'),
+                default => DateTimeValue::create($this->until, true)->format(),
+            };
         }
 
         if ($this->count !== null) {

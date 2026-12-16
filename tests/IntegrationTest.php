@@ -3,16 +3,19 @@
 namespace Spatie\IcalendarGenerator\Tests;
 
 use DateTime;
+use DateTimeImmutable;
 use DateTimeZone;
 use function PHPUnit\Framework\assertStringContainsString;
 use Spatie\IcalendarGenerator\Components\Alert;
 use Spatie\IcalendarGenerator\Components\Calendar;
 use Spatie\IcalendarGenerator\Components\Event;
+use Spatie\IcalendarGenerator\Components\TimezoneEntry;
 use Spatie\IcalendarGenerator\Components\Todo;
 use Spatie\IcalendarGenerator\Enums\Classification;
 use Spatie\IcalendarGenerator\Enums\EventStatus;
 use Spatie\IcalendarGenerator\Enums\ParticipationStatus;
 use Spatie\IcalendarGenerator\Enums\RecurrenceFrequency;
+use Spatie\IcalendarGenerator\Enums\TimezoneEntryType;
 use Spatie\IcalendarGenerator\Properties\RRuleProperty;
 use Spatie\IcalendarGenerator\ValueObjects\RRule;
 
@@ -153,3 +156,51 @@ test('it can reuse a recurrence rule in zoned and floating components without ch
     expect($rule->compose()['UNTIL'])->toBe('20240311T090000');
     expect($until)->toEqual($originalUntil);
 })->with([Event::class, Todo::class]);
+
+test('it matches recurrence until to a date-only start without changing a shared rule', function (string $componentClass, string $dateClass, bool $withoutTimezone) {
+    $until = new $dateClass('2024-06-07 00:15 Asia/Kathmandu');
+    $originalUntil = clone $until;
+    $rule = RRule::frequency(RecurrenceFrequency::Daily)->until($until);
+    $component = $componentClass::create('Daily task')
+        ->startsAt(new DateTime('2024-06-03 00:15 Asia/Kathmandu'), false)
+        ->rrule($rule);
+
+    if ($component instanceof Event) {
+        $component->fullDay();
+    }
+
+    if ($withoutTimezone) {
+        $component->withoutTimezone();
+    }
+
+    $output = $component->toString();
+
+    expect($output)->toContain("VALUE=DATE:20240603\r\n")
+        ->toContain("RRULE:FREQ=DAILY;UNTIL=20240607\r\n");
+    expect($component->toString())->toBe($output);
+    expect(Event::create('Timed task')
+        ->startsAt(new DateTime('2024-06-03 00:15 Asia/Kathmandu'))
+        ->rrule($rule)->toString())->toContain("RRULE:FREQ=DAILY;UNTIL=20240606T183000Z\r\n");
+    expect($rule->compose()['UNTIL'])->toBe('20240607T001500');
+    expect($until)->toEqual($originalUntil);
+})->with([Event::class, Todo::class])->with([DateTime::class, DateTimeImmutable::class])->with([false, true]);
+
+test('it writes timezone observance recurrence until in utc without changing a shared rule', function (TimezoneEntryType $type, string $dateClass) {
+    $until = new $dateClass('2024-03-11 00:15 Asia/Kathmandu');
+    $originalUntil = clone $until;
+    $rule = RRule::frequency(RecurrenceFrequency::Yearly)->until($until);
+    $entry = TimezoneEntry::create(
+        $type,
+        new DateTime('2024-03-10 03:00 America/New_York'),
+        '-0500',
+        '-0400'
+    )->rrule($rule);
+
+    $output = $entry->toString();
+
+    expect($output)->toContain("DTSTART:20240310T030000\r\n")
+        ->toContain("RRULE:FREQ=YEARLY;UNTIL=20240310T183000Z\r\n");
+    expect($entry->toString())->toBe($output);
+    expect($rule->compose()['UNTIL'])->toBe('20240311T001500');
+    expect($until)->toEqual($originalUntil);
+})->with([TimezoneEntryType::Standard, TimezoneEntryType::Daylight])->with([DateTime::class, DateTimeImmutable::class]);
