@@ -2,7 +2,9 @@
 
 namespace Spatie\IcalendarGenerator\ValueObjects;
 
+use DateTimeImmutable;
 use DateTimeInterface;
+use DateTimeZone;
 use Exception;
 use Spatie\IcalendarGenerator\Enums\RecurrenceDay;
 use Spatie\IcalendarGenerator\Enums\RecurrenceFrequency;
@@ -124,8 +126,12 @@ class RRule implements HasTimezones
         return $this;
     }
 
-    /** @return array<string, string|int> */
-    public function compose(): array
+    /**
+     * @param bool $untilInUtc Write UNTIL as a UTC time, required when DTSTART has a timezone (RFC 5545 3.3.10)
+     *
+     * @return array<string, string|int>
+     */
+    public function compose(bool $untilInUtc = false): array
     {
         $properties = ['FREQ' => $this->frequency->value];
 
@@ -134,7 +140,9 @@ class RRule implements HasTimezones
         }
 
         if ($this->until !== null) {
-            $properties['UNTIL'] = DateTimeValue::create($this->until, true)->format();
+            $properties['UNTIL'] = $untilInUtc
+                ? DateTimeImmutable::createFromInterface($this->until)->setTimezone(new DateTimeZone('UTC'))->format('Ymd\THis\Z')
+                : DateTimeValue::create($this->until, true)->format();
         }
 
         if ($this->count !== null) {

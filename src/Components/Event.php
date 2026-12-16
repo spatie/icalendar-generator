@@ -240,7 +240,7 @@ class Event extends Component implements HasTimezones
             ->resolveLocationProperties($payload)
             ->resolveAttendeeProperties($payload)
             ->resolveAttachmentProperties($payload)
-            ->resolveRruleProperties($payload)
+            ->resolveRruleProperties($payload, $this->starts !== null && ! $this->isFullDay && $this->withTimezone)
             ->resolveOrganizerProperties($payload)
             ->resolveAlerts($payload);
 

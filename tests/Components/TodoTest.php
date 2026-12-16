@@ -58,6 +58,18 @@ test('it can add an organizer and attendees to a todo', function () {
         );
 });
 
+test('it writes the end of a todo recurrence rule in utc when the start has a timezone', function () {
+    $timezone = new DateTimeZone('Europe/Brussels');
+
+    $payload = Todo::create('Recurring task')
+        ->startsAt(new DateTimeImmutable('2024-06-03 09:00', $timezone))
+        ->rrule(RRule::frequency(RecurrenceFrequency::Weekly)->until(new DateTimeImmutable('2024-06-24 09:00', $timezone)))
+        ->resolvePayload();
+
+    PropertyExpectation::create($payload, 'RRULE')
+        ->expectOutput('FREQ=WEEKLY;UNTIL=20240624T070000Z');
+});
+
 test('it can add recurrence rules and dates to a todo', function () {
     $rrule = RRule::frequency(RecurrenceFrequency::Daily);
     $dateA = new DateTime('16 may 2019 09:00:00');

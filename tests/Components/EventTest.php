@@ -258,6 +258,31 @@ test('it can set a recurrence rule', function () {
         ->expectValue($rrule);
 });
 
+test('it writes the end of a recurrence rule in utc when the start has a timezone', function () {
+    $timezone = new DateTimeZone('America/New_York');
+
+    $payload = Event::create('Standup')
+        ->startsAt(new DateTimeImmutable('2024-06-03 09:00', $timezone))
+        ->rrule(RRule::frequency(RecurrenceFrequency::Daily)->until(new DateTimeImmutable('2024-06-07 09:00', $timezone)))
+        ->resolvePayload();
+
+    PropertyExpectation::create($payload, 'RRULE')
+        ->expectOutput('FREQ=DAILY;UNTIL=20240607T130000Z');
+});
+
+test('it keeps the end of a recurrence rule in local time when the start has no timezone', function () {
+    $timezone = new DateTimeZone('America/New_York');
+
+    $payload = Event::create('Standup')
+        ->withoutTimezone()
+        ->startsAt(new DateTimeImmutable('2024-06-03 09:00', $timezone))
+        ->rrule(RRule::frequency(RecurrenceFrequency::Daily)->until(new DateTimeImmutable('2024-06-07 09:00', $timezone)))
+        ->resolvePayload();
+
+    PropertyExpectation::create($payload, 'RRULE')
+        ->expectOutput('FREQ=DAILY;UNTIL=20240607T090000');
+});
+
 test('it can set a recurrence rule as a string', function () {
     $payload = Event::create('A recurring event')
         ->rruleAsString($rrule = 'FREQ=DAILY;INTERVAL=2;UNTIL=20240301T230000Z')
