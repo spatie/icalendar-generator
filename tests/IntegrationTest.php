@@ -12,6 +12,9 @@ use Spatie\IcalendarGenerator\Components\Todo;
 use Spatie\IcalendarGenerator\Enums\Classification;
 use Spatie\IcalendarGenerator\Enums\EventStatus;
 use Spatie\IcalendarGenerator\Enums\ParticipationStatus;
+use Spatie\IcalendarGenerator\Enums\RecurrenceFrequency;
+use Spatie\IcalendarGenerator\Properties\RRuleProperty;
+use Spatie\IcalendarGenerator\ValueObjects\RRule;
 
 use function Spatie\Snapshots\assertMatchesSnapshot;
 
@@ -129,3 +132,24 @@ test('it can create a todo', function () {
 
     assertMatchesSnapshot($calendar);
 });
+
+test('it can reuse a recurrence rule in zoned and floating components without changing its date', function (string $componentClass) {
+    $until = new DateTime('2024-03-11 09:00 America/New_York');
+    $originalUntil = clone $until;
+    $rule = RRule::frequency(RecurrenceFrequency::Daily)->until($until);
+    $component = $componentClass::create('Standup')
+        ->startsAt(new DateTime('2024-03-08 09:00 America/New_York'))
+        ->rrule($rule);
+    $floating = (clone $component)->withoutTimezone();
+
+    $output = $component->toString();
+
+    expect($output)->toContain('DTSTART;TZID=America/New_York:20240308T090000')
+        ->toContain('RRULE:FREQ=DAILY;UNTIL=20240311T130000Z');
+    expect($component->toString())->toBe($output);
+    expect($floating->toString())->toContain('DTSTART:20240308T090000')
+        ->toContain("RRULE:FREQ=DAILY;UNTIL=20240311T090000\r\n");
+    expect(RRuleProperty::create('RRULE', $rule)->getValue())->toBe('FREQ=DAILY;UNTIL=20240311T090000');
+    expect($rule->compose()['UNTIL'])->toBe('20240311T090000');
+    expect($until)->toEqual($originalUntil);
+})->with([Event::class, Todo::class]);

@@ -224,7 +224,7 @@ class Todo extends Component implements HasTimezones
             ->resolveAlerts($payload)
             ->resolveAttendeeProperties($payload)
             ->resolveAttachmentProperties($payload)
-            ->resolveRruleProperties($payload)
+            ->resolveRruleProperties($payload, $this->starts?->hasTime() === true && $this->withTimezone)
             ->resolveOrganizerProperties($payload)
             ->resolveLocationProperties($payload);
 

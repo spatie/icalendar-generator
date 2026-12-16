@@ -258,6 +258,36 @@ test('it can set a recurrence rule', function () {
         ->expectValue($rrule);
 });
 
+test('it writes the end of a recurrence rule in utc when the start has a timezone', function (string $start, string $until, string $expected) {
+    $payload = Event::create('Standup')
+        ->startsAt(new DateTimeImmutable($start))
+        ->rrule(RRule::frequency(RecurrenceFrequency::Daily)->until(new DateTimeImmutable($until)))
+        ->resolvePayload();
+
+    PropertyExpectation::create($payload, 'RRULE')
+        ->expectOutput("FREQ=DAILY;UNTIL={$expected}");
+})->with([
+    'summer in New York' => ['2024-06-03 09:00 America/New_York', '2024-06-07 09:00 America/New_York', '20240607T130000Z'],
+    'utc start' => ['2024-06-03 09:00 UTC', '2024-06-07 09:00 UTC', '20240607T090000Z'],
+    'across daylight saving time' => ['2024-03-08 09:00 America/New_York', '2024-03-11 09:00 America/New_York', '20240311T130000Z'],
+    'previous utc day' => ['2024-06-03 00:15 Asia/Kathmandu', '2024-06-07 00:15 Asia/Kathmandu', '20240606T183000Z'],
+    'next utc day' => ['2024-06-03 23:45 America/St_Johns', '2024-06-07 23:45 America/St_Johns', '20240608T021500Z'],
+    'different until timezone' => ['2024-06-03 09:00 America/New_York', '2024-06-07 19:00 Asia/Tokyo', '20240607T100000Z'],
+]);
+
+test('it keeps the end of a recurrence rule in local time when the start has no timezone', function () {
+    $timezone = new DateTimeZone('America/New_York');
+
+    $payload = Event::create('Standup')
+        ->withoutTimezone()
+        ->startsAt(new DateTimeImmutable('2024-06-03 09:00', $timezone))
+        ->rrule(RRule::frequency(RecurrenceFrequency::Daily)->until(new DateTimeImmutable('2024-06-07 09:00', $timezone)))
+        ->resolvePayload();
+
+    PropertyExpectation::create($payload, 'RRULE')
+        ->expectOutput('FREQ=DAILY;UNTIL=20240607T090000');
+});
+
 test('it can set a recurrence rule as a string', function () {
     $payload = Event::create('A recurring event')
         ->rruleAsString($rrule = 'FREQ=DAILY;INTERVAL=2;UNTIL=20240301T230000Z')
