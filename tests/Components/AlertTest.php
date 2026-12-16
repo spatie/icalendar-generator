@@ -22,18 +22,34 @@ test('it can create an alert at a date', function () {
         });
 });
 
-test('it writes a zoned absolute trigger in UTC', function () {
-    $trigger = new DateTime('2026-05-16 00:15:00', new DateTimeZone('Europe/Brussels'));
+test('it writes a zoned absolute trigger in UTC', function (string $date, string $timezone, string $utc, string $local, string $dateClass) {
+    $trigger = (new $dateClass($date, new DateTimeZone($timezone)))->setTimezone(new DateTimeZone($timezone));
     $alert = Alert::date($trigger, 'Reminder');
 
     PropertyExpectation::create($alert->resolvePayload(), 'TRIGGER')
-        ->expectBuilt('TRIGGER;VALUE=DATE-TIME:20260515T221500Z');
+        ->expectBuilt("TRIGGER;VALUE=DATE-TIME:{$utc}Z");
+
+    PropertyExpectation::create($alert->resolvePayload(), 'TRIGGER')
+        ->expectBuilt("TRIGGER;VALUE=DATE-TIME:{$utc}Z");
 
     PropertyExpectation::create($alert->withoutTimezone()->resolvePayload(), 'TRIGGER')
-        ->expectBuilt('TRIGGER;VALUE=DATE-TIME:20260516T001500');
+        ->expectBuilt("TRIGGER;VALUE=DATE-TIME:{$local}");
 
-    expect($trigger->getTimezone()->getName())->toBe('Europe/Brussels');
-});
+    expect($trigger->getTimezone()->getName())->toBe($timezone)
+        ->and($trigger->format('Ymd\THis'))->toBe($local);
+})->with([
+    'Brussels summer crossing midnight' => ['2026-05-16 00:15:00', 'Europe/Brussels', '20260515T221500', '20260516T001500'],
+    'Brussels winter' => ['2026-01-16 00:15:00', 'Europe/Brussels', '20260115T231500', '20260116T001500'],
+    'before spring transition' => ['2026-03-29 01:59:59', 'Europe/Brussels', '20260329T005959', '20260329T015959'],
+    'after spring transition' => ['2026-03-29 03:00:00', 'Europe/Brussels', '20260329T010000', '20260329T030000'],
+    'first autumn occurrence' => ['2026-10-25T02:30:00+02:00', 'Europe/Brussels', '20261025T003000', '20261025T023000'],
+    'second autumn occurrence' => ['2026-10-25T02:30:00+01:00', 'Europe/Brussels', '20261025T013000', '20261025T023000'],
+    'Newfoundland standard time' => ['2026-01-16 22:45:00', 'America/St_Johns', '20260117T021500', '20260116T224500'],
+    'Newfoundland daylight time' => ['2026-05-16 22:45:00', 'America/St_Johns', '20260517T011500', '20260516T224500'],
+    'negative half hour without DST' => ['2026-05-16 22:45:00', 'Pacific/Marquesas', '20260517T081500', '20260516T224500'],
+    'positive fractional offset' => ['2026-05-16 00:15:00', 'Asia/Kathmandu', '20260515T183000', '20260516T001500'],
+    'UTC' => ['2026-05-16 00:15:00', 'UTC', '20260516T001500', '20260516T001500'],
+])->with([DateTime::class, DateTimeImmutable::class]);
 
 test('it can create an alert without timezone at a date', function () {
     $trigger = new DateTime('16 may 2019');
