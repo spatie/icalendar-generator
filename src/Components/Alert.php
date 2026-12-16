@@ -4,6 +4,7 @@ namespace Spatie\IcalendarGenerator\Components;
 
 use DateInterval;
 use DateTimeInterface;
+use DateTimeZone;
 use Spatie\IcalendarGenerator\ComponentPayload;
 use Spatie\IcalendarGenerator\Properties\DateTimeProperty;
 use Spatie\IcalendarGenerator\Properties\DurationProperty;
@@ -134,7 +135,7 @@ class Alert extends Component
     {
         if ($this->triggerMode === self::TRIGGER_DATE) {
             $date = $this->withTimezone
-                ? $this->triggerDate
+                ? (clone $this->triggerDate)->convertToTimezone(new DateTimeZone('UTC'))
                 : (clone $this->triggerDate)->disableTimezone();
 
             return DateTimeProperty::create(
