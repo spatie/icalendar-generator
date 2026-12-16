@@ -2,6 +2,22 @@
 
 All notable changes to `icalendar-generator` will be documented in this file
 
+## 3.3.7 - 2026-12-16
+
+### What changed
+
+- Write recurrence-rule `UNTIL` as a DATE when an event or todo has a date-only `DTSTART`, as required by RFC 5545 section 3.3.10.
+- Write `UNTIL` in UTC for explicit STANDARD and DAYLIGHT recurrence rules inside VTIMEZONE. Their `DTSTART` remains local.
+- Add regression coverage for mutable and immutable dates, timezone suppression, midnight rollover, repeated rendering, and shared rules. See #182.
+
+Existing timed and floating output, raw RRULE strings, direct rule serialization defaults, rules without UNTIL, and caller-owned dates are unchanged. No dependency or PHP requirement changes. Requires PHP 8.4 or higher.
+
+Validation: all 12 new regression cases fail without the fix and pass with it. The suite passes with 231 tests and 760 assertions. PHPStan and styling pass locally with both lowest and stable dependencies on PHP 8.4. GitHub CI passes on the PR and merged commit across PHP 8.4, 8.5, and 8.6 with lowest and stable dependencies, plus PHPStan and styling. Comparing 180 full calendars and 140 direct serializations found only the 60 intended UNTIL changes; the other 260 outputs are byte-identical.
+
+This patch contains only #182 and the preceding changelog update since 3.3.6.
+
+**Full changelog**: https://github.com/spatie/icalendar-generator/compare/3.3.6...3.3.7
+
 ## 3.3.6 - 2026-12-16
 
 ### What's changed
