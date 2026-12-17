@@ -165,11 +165,6 @@ class Event extends Component implements HasTimezones
         return $this;
     }
 
-    protected function recurrenceDatesUseTimezone(): bool
-    {
-        return $this->withTimezone;
-    }
-
     public function fullDay(): Event
     {
         $this->isFullDay = true;

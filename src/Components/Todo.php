@@ -125,11 +125,6 @@ class Todo extends Component implements HasTimezones
         return $this;
     }
 
-    protected function recurrenceDatesUseTimezone(): bool
-    {
-        return $this->withTimezone;
-    }
-
     public function startsAt(DateTimeInterface $starts, bool $withTime = true): self
     {
         $this->starts = DateTimeValue::create($starts, $withTime);
