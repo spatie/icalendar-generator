@@ -342,7 +342,7 @@ A point can be made for omitting timezones. For example, when you want to show a
 That's why you can disable timezones on events:
 
 ``` php
-$starts = new DateTime('6 march 2019 12:00')
+$starts = new DateTime('6 march 2019 12:00');
 
 Event::create()
     ->startsAt($starts)
@@ -373,7 +373,7 @@ Calendar::create()
 Quick note, when using UTC offsets as timezones(e.g. `+02:00`), no Timezone components will be added automatically and the dates will automatically be converted to UTC.
 
 ``` php
-$starts = new DateTime('6 march 2019 12:00', new DateTimeZone('+02:00'))
+$starts = new DateTime('6 march 2019 12:00', new DateTimeZone('+02:00'));
 
 Event::create()->startsAt($starts); // DTSTART will be 20190306T100000Z
 ```
@@ -547,7 +547,7 @@ It is possible to set the day when the week starts:
 
 ```php
 $rrule = RRule::frequency(RecurrenceFrequency::Monthly)->weekStartsOn(
-   ReccurenceDay::monday()
+   RecurrenceDay::Monday
 );
 ```
 
