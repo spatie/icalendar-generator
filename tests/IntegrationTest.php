@@ -204,3 +204,18 @@ test('it writes timezone observance recurrence until in utc without changing a s
     expect($rule->compose()['UNTIL'])->toBe('20240311T001500');
     expect($until)->toEqual($originalUntil);
 })->with([TimezoneEntryType::Standard, TimezoneEntryType::Daylight])->with([DateTime::class, DateTimeImmutable::class]);
+
+test('recurrence dates follow the timezone setting of the component', function (string $componentClass) {
+    $date = new DateTimeImmutable('2026-05-16 14:30:00', new DateTimeZone('Europe/Brussels'));
+    $component = $componentClass::create()
+        ->startsAt($date)
+        ->repeatOn($date->modify('+1 week'))
+        ->doNotRepeatOn($date->modify('+2 weeks'));
+
+    $floating = (clone $component)->withoutTimezone()->toString();
+
+    expect($floating)->toContain("RDATE;VALUE=DATE-TIME:20260523T143000\r\n")
+        ->toContain("EXDATE;VALUE=DATE-TIME:20260530T143000\r\n");
+    expect($component->toString())->toContain("RDATE;TZID=Europe/Brussels;VALUE=DATE-TIME:20260523T143000\r\n")
+        ->toContain("EXDATE;TZID=Europe/Brussels;VALUE=DATE-TIME:20260530T143000\r\n");
+})->with([Event::class, Todo::class]);

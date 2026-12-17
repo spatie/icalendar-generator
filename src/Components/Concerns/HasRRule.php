@@ -4,6 +4,8 @@ namespace Spatie\IcalendarGenerator\Components\Concerns;
 
 use DateTimeInterface;
 use Spatie\IcalendarGenerator\ComponentPayload;
+use Spatie\IcalendarGenerator\Components\Event;
+use Spatie\IcalendarGenerator\Components\Todo;
 use Spatie\IcalendarGenerator\Properties\DateTimeProperty;
 use Spatie\IcalendarGenerator\Properties\Parameter;
 use Spatie\IcalendarGenerator\Properties\RRuleProperty;
@@ -86,13 +88,16 @@ trait HasRRule
             $payload->property($property);
         }
 
+        $withTimezone = match (true) {
+            $this instanceof Event, $this instanceof Todo => $this->withTimezone,
+            default => true,
+        };
 
-        foreach ($this->recurrenceDates as $recurrenceDate) {
-            $payload->property(self::dateTimePropertyWithSpecifiedType('RDATE', $recurrenceDate));
-        }
-
-        foreach ($this->excludedRecurrenceDates as $excludedRecurrenceDate) {
-            $payload->property(self::dateTimePropertyWithSpecifiedType('EXDATE', $excludedRecurrenceDate));
+        foreach (['RDATE' => $this->recurrenceDates, 'EXDATE' => $this->excludedRecurrenceDates] as $name => $dates) {
+            foreach ($dates as $date) {
+                $value = $withTimezone ? $date : (clone $date)->disableTimezone();
+                $payload->property(self::dateTimePropertyWithSpecifiedType($name, $value));
+            }
         }
 
         return $this;
