@@ -2,6 +2,32 @@
 
 All notable changes to `icalendar-generator` will be documented in this file
 
+## 3.3.8 - 2026-12-17
+
+### Honor `withoutTimezone` for recurrence dates (#183)
+
+Calling `withoutTimezone()` on a recurring event or todo removed the timezone from `DTSTART`, but the extra dates from `repeatOn()` and the exceptions from `doNotRepeatOn()` still carried a `TZID`. A floating event at 14:30 was then paired with an exception at 14:30 in a specific timezone, so the exception could miss the occurrence it was meant to remove.
+
+`RDATE` and `EXDATE` now follow the timezone setting of the component. The dates are cloned before the timezone is dropped, so rendering a floating copy leaves the original zoned dates intact.
+
+```php
+Event::create()
+    ->startsAt($date)
+    ->repeatOn($date->modify('+1 week'))
+    ->doNotRepeatOn($date->modify('+2 weeks'))
+    ->withoutTimezone();
+
+// RDATE;VALUE=DATE-TIME:20260523T143000
+// EXDATE;VALUE=DATE-TIME:20260530T143000
+```
+Thanks @manch1915.
+
+### What's Changed
+
+* Honor withoutTimezone for recurrence dates by @manch1915 in https://github.com/spatie/icalendar-generator/pull/183
+
+**Full Changelog**: https://github.com/spatie/icalendar-generator/compare/3.3.7...3.3.8
+
 ## 3.3.7 - 2026-12-16
 
 ### What changed
