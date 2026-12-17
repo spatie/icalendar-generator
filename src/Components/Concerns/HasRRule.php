@@ -86,16 +86,19 @@ trait HasRRule
             $payload->property($property);
         }
 
-
-        foreach ($this->recurrenceDates as $recurrenceDate) {
-            $payload->property(self::dateTimePropertyWithSpecifiedType('RDATE', $recurrenceDate));
-        }
-
-        foreach ($this->excludedRecurrenceDates as $excludedRecurrenceDate) {
-            $payload->property(self::dateTimePropertyWithSpecifiedType('EXDATE', $excludedRecurrenceDate));
+        foreach (['RDATE' => $this->recurrenceDates, 'EXDATE' => $this->excludedRecurrenceDates] as $name => $dates) {
+            foreach ($dates as $date) {
+                $value = $this->recurrenceDatesUseTimezone() ? $date : (clone $date)->disableTimezone();
+                $payload->property(self::dateTimePropertyWithSpecifiedType($name, $value));
+            }
         }
 
         return $this;
+    }
+
+    protected function recurrenceDatesUseTimezone(): bool
+    {
+        return true;
     }
 
     /**
