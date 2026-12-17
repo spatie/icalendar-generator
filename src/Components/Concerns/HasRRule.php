@@ -88,9 +88,10 @@ trait HasRRule
             $payload->property($property);
         }
 
-        $withTimezone = $this instanceof Event || $this instanceof Todo
-            ? $this->withTimezone
-            : true;
+        $withTimezone = match (true) {
+            $this instanceof Event, $this instanceof Todo => $this->withTimezone,
+            default => true,
+        };
 
         foreach (['RDATE' => $this->recurrenceDates, 'EXDATE' => $this->excludedRecurrenceDates] as $name => $dates) {
             foreach ($dates as $date) {
