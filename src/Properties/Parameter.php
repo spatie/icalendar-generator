@@ -73,7 +73,6 @@ class Parameter
     {
         $value = str_replace(["\r\n", "\r"], "\n", $value);
 
-        // RFC 6868: a parameter value can't contain a DQUOTE or a newline, so they're caret-encoded
         $replacements = [
             '^' => '^^',
             '"' => '^\'',
@@ -82,8 +81,6 @@ class Parameter
 
         $value = str_replace(array_keys($replacements), $replacements, $value);
 
-        // RFC 5545 has no backslash escapes in parameter values: a value with a COLON,
-        // SEMICOLON or COMMA must be written as a quoted string instead
         if (strpbrk($value, ':;,') !== false) {
             return "\"{$value}\"";
         }
