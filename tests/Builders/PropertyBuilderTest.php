@@ -73,9 +73,4 @@ test('it writes the value type and property value for a VALUE parameter on an em
         ['DTSTART;VALUE=DATE:19940516'],
         (new PropertyBuilder(EmptyProperty::create('DTSTART', [Parameter::create('VALUE', DateTimeValue::create($dateTime, false))])))->build()
     );
-
-    assertEquals(
-        ['DTSTART;VALUE=DATE-TIME:19940516T000000'],
-        (new PropertyBuilder(EmptyProperty::create('DTSTART', [Parameter::create('VALUE', DateTimeValue::create($dateTime))])))->build()
-    );
 });

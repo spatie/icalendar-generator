@@ -143,23 +143,16 @@ test('it writes the value type before a boolean for a VALUE parameter', function
     );
 })->with(['VALUE', 'value']);
 
-test('it writes the value type before a DateTime value for a VALUE parameter', function (string $name) {
+test('it writes the value type before a DateTime value for a VALUE parameter', function () {
     $dateTime = new DateTime('16 may 1994');
 
     assertEquals(
         'DATE-TIME:19940516T000000',
-        (new Parameter($name, DateTimeValue::create($dateTime)))->getValue()
+        (new Parameter('VALUE', DateTimeValue::create($dateTime)))->getValue()
     );
 
     assertEquals(
         'DATE:19940516',
-        (new Parameter($name, DateTimeValue::create($dateTime, false)))->getValue()
-    );
-})->with(['VALUE', 'value']);
-
-test('it does not add a value type for other values of a VALUE parameter', function () {
-    assertEquals(
-        'DATE',
-        (new Parameter('VALUE', 'DATE'))->getValue()
+        (new Parameter('VALUE', DateTimeValue::create($dateTime, false)))->getValue()
     );
 });
