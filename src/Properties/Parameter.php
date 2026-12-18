@@ -29,10 +29,48 @@ class Parameter
     {
         $value = $this->valueToString();
 
+        $valueType = $this->valueType();
+
+        if ($valueType !== null) {
+            return "{$valueType}:{$value}";
+        }
+
         if ($this->disableEscaping) {
             return $value;
         }
 
+        return $this->escape($value);
+    }
+
+    protected function valueToString(): string
+    {
+        return match (true) {
+            is_bool($this->value) => $this->value ? 'TRUE' : 'FALSE',
+            $this->value instanceof BackedEnum => (string) $this->value->value,
+            $this->value instanceof DateTimeValue => $this->value->format(),
+            default => (string) $this->value,
+        };
+    }
+
+    protected function valueType(): ?string
+    {
+        if (strtoupper($this->name) !== 'VALUE') {
+            return null;
+        }
+
+        if (is_bool($this->value)) {
+            return 'BOOLEAN';
+        }
+
+        if ($this->value instanceof DateTimeValue) {
+            return $this->value->hasTime() ? 'DATE-TIME' : 'DATE';
+        }
+
+        return null;
+    }
+
+    protected function escape(string $value): string
+    {
         $value = str_replace(["\r\n", "\r"], "\n", $value);
 
         $replacements = [
@@ -47,26 +85,5 @@ class Parameter
         ];
 
         return str_replace(array_keys($replacements), $replacements, $value);
-    }
-
-    protected function valueToString(): string
-    {
-        if (is_bool($this->value)) {
-            $bool = $this->value ? 'TRUE' : 'FALSE';
-
-            return "BOOLEAN:{$bool}";
-        }
-
-        if ($this->value instanceof BackedEnum) {
-            return (string) $this->value->value;
-        }
-
-        if ($this->value instanceof DateTimeValue) {
-            return $this->value->hasTime()
-                ? "DATE-TIME:{$this->value->format()}"
-                : "DATE:{$this->value->format()}";
-        }
-
-        return (string) $this->value;
     }
 }
