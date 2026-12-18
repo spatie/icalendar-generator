@@ -20,7 +20,7 @@ class CalendarAddressProperty extends Property
         }
 
         if ($this->calendarAddress->requiresResponse) {
-            $this->addParameter(Parameter::create('RSVP', 'TRUE'));
+            $this->addParameter(Parameter::create('RSVP', true));
         }
 
         if ($this->calendarAddress->participationStatus) {

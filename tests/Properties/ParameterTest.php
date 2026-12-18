@@ -100,13 +100,13 @@ test('it preserves parameter newlines when escaping is disabled', function (stri
 
 test('it can format a boolean', function () {
     assertEquals(
-        'BOOLEAN:TRUE',
-        (new Parameter('', true))->getValue()
+        'TRUE',
+        (new Parameter('RSVP', true))->getValue()
     );
 
     assertEquals(
-        'BOOLEAN:FALSE',
-        (new Parameter('', false))->getValue()
+        'FALSE',
+        (new Parameter('RSVP', false))->getValue()
     );
 });
 
@@ -121,12 +121,45 @@ test('it can format a DateTime value', function () {
     $dateTime = new DateTime('16 may 1994');
 
     assertEquals(
+        '19940516T000000',
+        (new Parameter('X-DATE', DateTimeValue::create($dateTime)))->getValue()
+    );
+
+    assertEquals(
+        '19940516',
+        (new Parameter('X-DATE', DateTimeValue::create($dateTime, false)))->getValue()
+    );
+});
+
+test('it writes the value type before a boolean for a VALUE parameter', function (string $name) {
+    assertEquals(
+        'BOOLEAN:TRUE',
+        (new Parameter($name, true))->getValue()
+    );
+
+    assertEquals(
+        'BOOLEAN:FALSE',
+        (new Parameter($name, false))->getValue()
+    );
+})->with(['VALUE', 'value']);
+
+test('it writes the value type before a DateTime value for a VALUE parameter', function (string $name) {
+    $dateTime = new DateTime('16 may 1994');
+
+    assertEquals(
         'DATE-TIME:19940516T000000',
-        (new Parameter('', DateTimeValue::create($dateTime)))->getValue()
+        (new Parameter($name, DateTimeValue::create($dateTime)))->getValue()
     );
 
     assertEquals(
         'DATE:19940516',
-        (new Parameter('', DateTimeValue::create($dateTime, false)))->getValue()
+        (new Parameter($name, DateTimeValue::create($dateTime, false)))->getValue()
+    );
+})->with(['VALUE', 'value']);
+
+test('it does not add a value type for other values of a VALUE parameter', function () {
+    assertEquals(
+        'DATE',
+        (new Parameter('VALUE', 'DATE'))->getValue()
     );
 });

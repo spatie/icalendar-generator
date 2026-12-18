@@ -27,6 +27,12 @@ class Parameter
 
     public function getValue(): string
     {
+        $valueTypeWithPropertyValue = $this->valueTypeWithPropertyValue();
+
+        if ($valueTypeWithPropertyValue !== null) {
+            return $valueTypeWithPropertyValue;
+        }
+
         $value = $this->valueToString();
 
         if ($this->disableEscaping) {
@@ -49,12 +55,29 @@ class Parameter
         return str_replace(array_keys($replacements), $replacements, $value);
     }
 
+    protected function valueTypeWithPropertyValue(): ?string
+    {
+        if (strtoupper($this->name) !== 'VALUE') {
+            return null;
+        }
+
+        if (is_bool($this->value)) {
+            return "BOOLEAN:{$this->booleanToString($this->value)}";
+        }
+
+        if ($this->value instanceof DateTimeValue) {
+            $type = $this->value->hasTime() ? 'DATE-TIME' : 'DATE';
+
+            return "{$type}:{$this->value->format()}";
+        }
+
+        return null;
+    }
+
     protected function valueToString(): string
     {
         if (is_bool($this->value)) {
-            $bool = $this->value ? 'TRUE' : 'FALSE';
-
-            return "BOOLEAN:{$bool}";
+            return $this->booleanToString($this->value);
         }
 
         if ($this->value instanceof BackedEnum) {
@@ -62,11 +85,14 @@ class Parameter
         }
 
         if ($this->value instanceof DateTimeValue) {
-            return $this->value->hasTime()
-                ? "DATE-TIME:{$this->value->format()}"
-                : "DATE:{$this->value->format()}";
+            return $this->value->format();
         }
 
         return (string) $this->value;
+    }
+
+    protected function booleanToString(bool $value): string
+    {
+        return $value ? 'TRUE' : 'FALSE';
     }
 }
