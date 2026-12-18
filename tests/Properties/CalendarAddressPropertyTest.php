@@ -1,5 +1,7 @@
 <?php
 
+use function PHPUnit\Framework\assertEquals;
+use Spatie\IcalendarGenerator\Builders\PropertyBuilder;
 use Spatie\IcalendarGenerator\Enums\ParticipationStatus;
 use Spatie\IcalendarGenerator\Properties\CalendarAddressProperty;
 use Spatie\IcalendarGenerator\Tests\PropertyExpectation;
@@ -29,6 +31,18 @@ test('it can set a name and participation status', function () {
         ->expectParameterCount(2)
         ->expectParameterValue('CN', 'Ruben')
         ->expectParameterValue('PARTSTAT', ParticipationStatus::Accepted->value);
+});
+
+test('it quotes a name with a comma, semicolon or colon', function () {
+    $property = new CalendarAddressProperty(
+        'ATTENDEE',
+        new CalendarAddress('john@example.com', 'Doe, John')
+    );
+
+    assertEquals(
+        ['ATTENDEE;CN="Doe, John":MAILTO:john@example.com'],
+        (new PropertyBuilder($property))->build()
+    );
 });
 
 test('it can set RSVP to true', function () {

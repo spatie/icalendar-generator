@@ -74,16 +74,17 @@ class Parameter
         $value = str_replace(["\r\n", "\r"], "\n", $value);
 
         $replacements = [
-            // RFC 5545
-            '\\' => '\\\\',
-            ',' => '\\,',
-            ';' => '\\;',
-            // RFC 6868
             '^' => '^^',
             '"' => '^\'',
             "\n" => '^n',
         ];
 
-        return str_replace(array_keys($replacements), $replacements, $value);
+        $value = str_replace(array_keys($replacements), $replacements, $value);
+
+        if (strpbrk($value, ':;,') !== false) {
+            return "\"{$value}\"";
+        }
+
+        return $value;
     }
 }

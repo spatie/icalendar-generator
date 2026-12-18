@@ -176,7 +176,7 @@ test('it can generate an apple structured location', function () {
         ->expectValue(['lat' => 51.2343, 'lng' => 4.4287,])
         ->expectOutput('geo:51.2343,4.4287')
         ->expectParameterValue('VALUE', 'URI')
-        ->expectParameterValue('X-ADDRESS', 'Samberstraat 69D\, 2060 Antwerpen\, Belgium')
+        ->expectParameterValue('X-ADDRESS', '"Samberstraat 69D, 2060 Antwerpen, Belgium"')
         ->expectParameterValue('X-APPLE-RADIUS', 72)
         ->expectParameterValue('X-TITLE', 'Spatie HQ');
 });
