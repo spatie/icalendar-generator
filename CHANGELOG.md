@@ -2,6 +2,39 @@
 
 All notable changes to `icalendar-generator` will be documented in this file
 
+## 3.3.9 - 2026-12-18
+
+Two fixes for how property parameter values are written.
+
+### Quote parameter values instead of escaping them with backslashes (#185)
+
+Parameter values containing a comma or semicolon were escaped with backslashes, and a colon was not handled at all. RFC 5545 has no backslash escapes in parameters, so calendar apps read them wrongly. A name like `Doe, John` was split into two values with stray backslashes, and a colon in a name ended the parameters early, so the organizer's email address was lost.
+
+Values containing `:`, `;` or `,` are now written as quoted strings, and a backslash is no longer doubled.
+
+```php
+Event::create('Planning')
+    ->attendee('john@example.com', 'Doe, John');
+
+// ATTENDEE;CN="Doe, John":MAILTO:john@example.com
+```
+If your tests compare generated output, update the snapshots that contain names or addresses with commas or colons.
+
+Thanks @codemaster844.
+
+### Write plain boolean and date parameter values (#186)
+
+Boolean and date parameter values were written with a type prefix, like `NON-SMOKER=BOOLEAN:TRUE`. RFC 5545 has no such syntax, so parsers read that as `NON-SMOKER=BOOLEAN` followed by the property value `TRUE`. Booleans are now written as `TRUE` or `FALSE`, and dates as their plain value, like `19940516`.
+
+A parameter named `VALUE` keeps the prefix, so `EmptyProperty` with a `VALUE` parameter still produces lines like `DTSTART;VALUE=DATE:20210608`.
+
+### What's Changed
+
+* Quote parameter values instead of escaping them with backslashes by @codemaster844 in https://github.com/spatie/icalendar-generator/pull/185
+* Write plain boolean and date parameter values by @rubenvanassche in https://github.com/spatie/icalendar-generator/pull/186
+
+**Full Changelog**: https://github.com/spatie/icalendar-generator/compare/3.3.8...3.3.9
+
 ## 3.3.8 - 2026-12-17
 
 ### Honor `withoutTimezone` for recurrence dates (#183)
