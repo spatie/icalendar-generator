@@ -151,3 +151,28 @@ test('transition start datetime is not in UTC to prevent Z suffix in VTIMEZONE D
         );
     }
 });
+
+test('it resolves offsets for timezone abbreviations and fixed offsets without transitions', function (string $timezone, int $hours, int $minutes, bool $inverted) {
+    $resolver = new TimezoneTransitionsResolver(
+        new DateTimeZone($timezone),
+        new DateTimeImmutable('2026-07-01 10:00:00', new DateTimeZone($timezone)),
+        new DateTimeImmutable('2026-07-01 11:00:00', new DateTimeZone($timezone))
+    );
+
+    $transitions = $resolver->getTransitions();
+
+    assertEquals(1, count($transitions));
+    assertEquals('2025-10-04T10:00:00', $transitions[0]->start->format('Y-m-d\TH:i:s'));
+    assertEquals(TimezoneEntryType::Standard, $transitions[0]->type);
+    assertEquals(createOffset($hours, $minutes, $inverted), $transitions[0]->offsetFrom);
+    assertEquals(createOffset($hours, $minutes, $inverted), $transitions[0]->offsetTo);
+})->with([
+    'EDT' => ['EDT', 4, 0, true],
+    'EST' => ['EST', 5, 0, true],
+    'NST' => ['NST', 3, 30, true],
+    'ACDT' => ['ACDT', 10, 30, false],
+    '+05:45' => ['+05:45', 5, 45, false],
+    '-00:30' => ['-00:30', 0, 30, true],
+    '-04:00' => ['-04:00', 4, 0, true],
+    '+00:00' => ['+00:00', 0, 0, false],
+]);

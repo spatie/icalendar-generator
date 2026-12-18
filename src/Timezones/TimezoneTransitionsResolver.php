@@ -40,14 +40,15 @@ class TimezoneTransitionsResolver
         );
 
         if ($transitions === false) {
-            // for timezone '+00:00' DateTimeZone::getTransitions() returns boolean false,
-            // so check for that first and create the fake entry to make it work
+            // Fixed-offset and abbreviation timezones (e.g. '+00:00', 'EDT') return false
+            // from DateTimeZone::getTransitions(), so synthesize a single STANDARD entry
+            // using the timezone's offset at $this->start.
             $transitions = [
                 [
                     'isdst' => false,
-                    'offset' => 0,
+                    'offset' => $this->timeZone->getOffset($this->start),
                     'ts' => $this->start->getTimestamp(),
-                    'abbr' => 'UTC',
+                    'abbr' => $this->timeZone->getName(),
                 ],
             ];
         }
