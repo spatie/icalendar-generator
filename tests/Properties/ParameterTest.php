@@ -8,7 +8,7 @@ use Spatie\IcalendarGenerator\ValueObjects\DateTimeValue;
 
 test('it replaces all illegal characters', function () {
     assertEquals(
-        'a backslash \\\\ ',
+        'a backslash \ ',
         (new Parameter('', 'a backslash \ '))->getValue()
     );
 
@@ -18,13 +18,18 @@ test('it replaces all illegal characters', function () {
     );
 
     assertEquals(
-        'a comma \\, ',
+        '"a comma , "',
         (new Parameter('', 'a comma , '))->getValue()
     );
 
     assertEquals(
-        'a point-comma \\; ',
+        '"a point-comma ; "',
         (new Parameter('', 'a point-comma ; '))->getValue()
+    );
+
+    assertEquals(
+        '"a colon : "',
+        (new Parameter('', 'a colon : '))->getValue()
     );
 
     assertEquals(
