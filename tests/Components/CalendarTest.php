@@ -323,3 +323,19 @@ test('it can add timezone components manually', function () {
         ->expectSubComponentCount(3)
         ->expectSubComponents($timezoneA, $timezoneB, $timezoneC);
 });
+
+test('it writes the correct VTIMEZONE offset for an event with an abbreviation timezone', function () {
+    $start = new DateTimeImmutable('2026-07-01 10:00:00 EDT');
+    $event = Event::create('Meeting')
+        ->startsAt($start)
+        ->endsAt($start->modify('+1 hour'));
+
+    $ics = Calendar::create('Example')
+        ->event($event)
+        ->get();
+
+    expect($ics)
+        ->toContain("BEGIN:VTIMEZONE\r\nTZID:EDT\r\nBEGIN:STANDARD\r\nDTSTART:20251004T100000\r\nTZOFFSETFROM:-0400\r\nTZOFFSETTO:-0400\r\nEND:STANDARD\r\nEND:VTIMEZONE")
+        ->toContain('DTSTART;TZID=EDT:20260701T100000')
+        ->toContain('DTEND;TZID=EDT:20260701T110000');
+});
