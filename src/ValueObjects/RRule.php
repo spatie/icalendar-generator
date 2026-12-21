@@ -137,14 +137,14 @@ class RRule implements HasTimezones
         $properties = ['FREQ' => $this->frequency->value];
 
         if ($this->starting !== null) {
-            $properties['DTSTART'] = DateTimeValue::create($this->starting, true)->format();
+            $properties['DTSTART'] = DateTimeValue::create($this->starting, withTimezone: $untilInUtc)->format();
         }
 
         if ($this->until !== null) {
             $properties['UNTIL'] = match (true) {
-                $untilAsDate => DateTimeValue::create($this->until, false)->format(),
+                $untilAsDate => DateTimeValue::create($this->until, withTime: false)->format(),
                 $untilInUtc => DateTimeImmutable::createFromInterface($this->until)->setTimezone(new DateTimeZone('UTC'))->format('Ymd\THis\Z'),
-                default => DateTimeValue::create($this->until, true)->format(),
+                default => DateTimeValue::create($this->until, withTimezone: false)->format(),
             };
         }
 

@@ -38,7 +38,6 @@ class DateTimeValue implements HasTimezones
         protected bool $withTimezone = true,
         protected bool $utc = false,
     ) {
-        $this->cleanupUtcOffsetTimezones();
     }
 
     public function disableTimezone(): self
@@ -56,7 +55,7 @@ class DateTimeValue implements HasTimezones
     {
         $format = $this->withTime ? 'Ymd\THis' : 'Ymd';
 
-        return $this->dateTime->format($format);
+        return $this->resolveDateTime()->format($format);
     }
 
     public function hasTime(): bool
@@ -72,6 +71,16 @@ class DateTimeValue implements HasTimezones
     public function getDateTime(): DateTimeInterface
     {
         return $this->dateTime;
+    }
+
+    public function getTimezone(): DateTimeZone
+    {
+        return $this->resolveDateTime()->getTimezone();
+    }
+
+    public function hasNamedTimezone(): bool
+    {
+        return $this->dateTime->getTimezone()->getLocation() !== false;
     }
 
     /**
@@ -102,20 +111,20 @@ class DateTimeValue implements HasTimezones
         return $this->format();
     }
 
-    protected function cleanupUtcOffsetTimezones(): void
+    protected function resolveDateTime(): DateTimeInterface
     {
-        $timezone = $this->dateTime->getTimezone();
-
-        if ($timezone === false) {
-            return;
+        if (! $this->withTime) {
+            return $this->dateTime;
         }
 
-        $name = $timezone->getName();
-
-        if (preg_match('/^[+\-]\d{2}:\d{2}$/', $name) !== 1) {
-            return;
+        if (! $this->withTimezone) {
+            return $this->dateTime;
         }
 
-        $this->dateTime = (clone $this->dateTime)->setTimezone(new DateTimeZone('UTC'));
+        if ($this->hasNamedTimezone()) {
+            return $this->dateTime;
+        }
+
+        return DateTimeImmutable::createFromInterface($this->dateTime)->setTimezone(new DateTimeZone('UTC'));
     }
 }

@@ -36,6 +36,34 @@ test('it can set until', function () {
     ], $rrule);
 });
 
+test('it keeps the local time of a start and until in a UTC offset or abbreviation timezone', function (string $timezone) {
+    $rrule = RRule::frequency(RecurrenceFrequency::Daily)
+        ->starting(new DateTime('16 may 1994 10:00', new DateTimeZone($timezone)))
+        ->until(new DateTime('20 may 1994 10:00', new DateTimeZone($timezone)))
+        ->compose();
+
+    assertEquals([
+        "FREQ" => "DAILY",
+        'DTSTART' => '19940516T100000',
+        'UNTIL' => '19940520T100000',
+    ], $rrule);
+})->with(['+02:00', 'EDT']);
+
+test('it writes the start in UTC for a UTC offset or abbreviation timezone when until is written in UTC', function (string $timezone, string $expected) {
+    $rrule = RRule::frequency(RecurrenceFrequency::Daily)
+        ->starting(new DateTime('16 may 1994 10:00', new DateTimeZone($timezone)))
+        ->compose(untilInUtc: true);
+
+    assertEquals([
+        "FREQ" => "DAILY",
+        'DTSTART' => $expected,
+    ], $rrule);
+})->with([
+    ['+02:00', '19940516T080000'],
+    ['EDT', '19940516T140000'],
+    ['Europe/Brussels', '19940516T100000'],
+]);
+
 test('it can set count', function () {
     $rrule = RRule::frequency(RecurrenceFrequency::Daily)
         ->times(10)

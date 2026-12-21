@@ -324,7 +324,7 @@ test('it can add timezone components manually', function () {
         ->expectSubComponents($timezoneA, $timezoneB, $timezoneC);
 });
 
-test('it writes the correct VTIMEZONE offset for an event with an abbreviation timezone', function () {
+test('it writes an event with an abbreviation timezone in UTC', function () {
     $start = new DateTimeImmutable('2026-07-01 10:00:00 EDT');
     $event = Event::create('Meeting')
         ->startsAt($start)
@@ -335,7 +335,7 @@ test('it writes the correct VTIMEZONE offset for an event with an abbreviation t
         ->get();
 
     expect($ics)
-        ->toContain("BEGIN:VTIMEZONE\r\nTZID:EDT\r\nBEGIN:STANDARD\r\nDTSTART:20251004T100000\r\nTZOFFSETFROM:-0400\r\nTZOFFSETTO:-0400\r\nEND:STANDARD\r\nEND:VTIMEZONE")
-        ->toContain('DTSTART;TZID=EDT:20260701T100000')
-        ->toContain('DTEND;TZID=EDT:20260701T110000');
+        ->not->toContain('TZID:EDT')
+        ->toContain('DTSTART:20260701T140000Z')
+        ->toContain('DTEND:20260701T150000Z');
 });

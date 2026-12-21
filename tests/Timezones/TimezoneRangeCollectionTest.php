@@ -121,3 +121,13 @@ test('it can add different types of entries', function () {
         ],
     ], $ranges->get());
 });
+
+test('it skips UTC offset and abbreviation timezones', function () {
+    $ranges = TimezoneRangeCollection::create()->add(
+        new DateTime('16 may 2020', new DateTimeZone('+02:00')),
+        new DateTime('16 may 2020 EDT'),
+        DateTimeValue::create(new DateTime('16 may 2020 EDT')),
+    );
+
+    assertEquals([], $ranges->get());
+});
