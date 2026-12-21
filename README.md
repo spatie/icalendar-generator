@@ -425,7 +425,7 @@ Event::create('Laracon Online')
     );
 ```
 
-Removing timezones on a calendar or event will also remove timezones on the alert.
+An alert on a specific date is always written in UTC, as RFC 5545 requires. This is also the case when you remove timezones on a calendar or event.
 
 
 ### Repeating events

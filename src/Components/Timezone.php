@@ -3,7 +3,6 @@
 namespace Spatie\IcalendarGenerator\Components;
 
 use DateTimeInterface;
-use DateTimeZone;
 use Spatie\IcalendarGenerator\ComponentPayload;
 use Spatie\IcalendarGenerator\Properties\DateTimeProperty;
 use Spatie\IcalendarGenerator\Properties\TextProperty;
@@ -34,8 +33,7 @@ class Timezone extends Component
 
     public function lastModified(DateTimeInterface $lastModified): self
     {
-        $this->lastModified = DateTimeValue::create($lastModified)
-            ->convertToTimezone(new DateTimeZone('UTC'));
+        $this->lastModified = DateTimeValue::createUtc($lastModified);
 
         return $this;
     }

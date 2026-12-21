@@ -49,7 +49,7 @@ test('it writes the completion time in UTC', function () {
     expect($todo->getTimezoneRangeCollection()->get())->not->toHaveKey('Europe/Brussels');
 
     PropertyExpectation::create($todo->withoutTimezone()->resolvePayload(), 'COMPLETED')
-        ->expectBuilt('COMPLETED:20260516T001500');
+        ->expectBuilt('COMPLETED:20260515T221500Z');
 });
 
 test('it can add an organizer and attendees to a todo', function () {

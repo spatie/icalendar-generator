@@ -4,7 +4,6 @@ namespace Spatie\IcalendarGenerator\Components;
 
 use DateTimeImmutable;
 use DateTimeInterface;
-use DateTimeZone;
 use Spatie\IcalendarGenerator\ComponentPayload;
 use Spatie\IcalendarGenerator\Components\Concerns\HasAlerts;
 use Spatie\IcalendarGenerator\Components\Concerns\HasAttachments;
@@ -72,8 +71,7 @@ class Event extends Component implements HasTimezones
         protected ?string $name = null
     ) {
         $this->uuid = uniqid();
-        $this->created = DateTimeValue::create(new DateTimeImmutable())
-            ->convertToTimezone(new DateTimeZone('UTC'));
+        $this->created = DateTimeValue::createUtc(new DateTimeImmutable());
     }
 
     public function getComponentType(): string
@@ -150,10 +148,13 @@ class Event extends Component implements HasTimezones
         return $this;
     }
 
+    /**
+     * @param DateTimeInterface $created
+     * @param bool $withTime @deprecated Ignored, will be removed in the next major version.
+     */
     public function createdAt(DateTimeInterface $created, bool $withTime = true): Event
     {
-        $this->created = DateTimeValue::create($created, $withTime)
-            ->convertToTimezone(new DateTimeZone('UTC'));
+        $this->created = DateTimeValue::createUtc($created);
 
         return $this;
     }

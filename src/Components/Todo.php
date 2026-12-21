@@ -5,7 +5,6 @@ namespace Spatie\IcalendarGenerator\Components;
 use DateInterval;
 use DateTimeImmutable;
 use DateTimeInterface;
-use DateTimeZone;
 use LogicException;
 use Spatie\IcalendarGenerator\ComponentPayload;
 use Spatie\IcalendarGenerator\Components\Concerns\HasAlerts;
@@ -72,8 +71,7 @@ class Todo extends Component implements HasTimezones
     {
         $this->name = $name;
         $this->uuid = uniqid();
-        $this->created = DateTimeValue::create(new DateTimeImmutable())
-            ->convertToTimezone(new DateTimeZone('UTC'));
+        $this->created = DateTimeValue::createUtc(new DateTimeImmutable());
     }
 
     public function getComponentType(): string
@@ -110,10 +108,13 @@ class Todo extends Component implements HasTimezones
         return $this;
     }
 
+    /**
+     * @param DateTimeInterface $created
+     * @param bool $withTime @deprecated Ignored, will be removed in the next major version.
+     */
     public function createdAt(DateTimeInterface $created, bool $withTime = true): self
     {
-        $this->created = DateTimeValue::create($created, $withTime)
-            ->convertToTimezone(new DateTimeZone('UTC'));
+        $this->created = DateTimeValue::createUtc($created);
 
         return $this;
     }
@@ -146,9 +147,13 @@ class Todo extends Component implements HasTimezones
         return $this;
     }
 
+    /**
+     * @param DateTimeInterface $completed
+     * @param bool $withTime @deprecated Ignored, will be removed in the next major version.
+     */
     public function completedAt(DateTimeInterface $completed, bool $withTime = true): self
     {
-        $this->completed = DateTimeValue::create($completed, $withTime);
+        $this->completed = DateTimeValue::createUtc($completed);
 
         return $this;
     }
@@ -267,14 +272,7 @@ class Todo extends Component implements HasTimezones
         }
 
         if ($this->completed) {
-            $completed = DateTimeValue::create($this->completed->getDateTime());
-
-            $payload->property(DateTimeProperty::create(
-                'COMPLETED',
-                $this->withTimezone
-                    ? $completed->convertToTimezone(new DateTimeZone('UTC'))
-                    : $completed->disableTimezone()
-            ));
+            $payload->property(DateTimeProperty::create('COMPLETED', $this->completed));
         }
 
         if ($this->percentCompleted !== null) {

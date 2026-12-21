@@ -42,12 +42,7 @@ trait HasAlerts
 
     protected function resolveAlerts(ComponentPayload $payload): self
     {
-        $alerts = array_map(
-            fn (Alert $alert) => $this->withTimezone ? $alert : $alert->withoutTimezone(),
-            $this->alerts
-        );
-
-        $payload->subComponent(...$alerts);
+        $payload->subComponent(...$this->alerts);
 
         return $this;
     }
