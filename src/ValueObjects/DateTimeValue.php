@@ -55,7 +55,7 @@ class DateTimeValue implements HasTimezones
     {
         $format = $this->withTime ? 'Ymd\THis' : 'Ymd';
 
-        return $this->getWrittenDateTime()->format($format);
+        return $this->resolveDateTime()->format($format);
     }
 
     public function hasTime(): bool
@@ -73,21 +73,9 @@ class DateTimeValue implements HasTimezones
         return $this->dateTime;
     }
 
-    public function getWrittenDateTime(): DateTimeInterface
+    public function getTimezone(): DateTimeZone
     {
-        if (! $this->withTime) {
-            return $this->dateTime;
-        }
-
-        if (! $this->withTimezone) {
-            return $this->dateTime;
-        }
-
-        if ($this->hasNamedTimezone()) {
-            return $this->dateTime;
-        }
-
-        return DateTimeImmutable::createFromInterface($this->dateTime)->setTimezone(new DateTimeZone('UTC'));
+        return $this->resolveDateTime()->getTimezone();
     }
 
     public function hasNamedTimezone(): bool
@@ -121,5 +109,22 @@ class DateTimeValue implements HasTimezones
     public function __toString(): string
     {
         return $this->format();
+    }
+
+    protected function resolveDateTime(): DateTimeInterface
+    {
+        if (! $this->withTime) {
+            return $this->dateTime;
+        }
+
+        if (! $this->withTimezone) {
+            return $this->dateTime;
+        }
+
+        if ($this->hasNamedTimezone()) {
+            return $this->dateTime;
+        }
+
+        return DateTimeImmutable::createFromInterface($this->dateTime)->setTimezone(new DateTimeZone('UTC'));
     }
 }

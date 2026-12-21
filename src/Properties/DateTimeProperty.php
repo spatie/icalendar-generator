@@ -31,7 +31,7 @@ class DateTimeProperty extends Property
         protected DateTimeValue $dateTimeValue,
     ) {
         $this->name = $name;
-        $this->dateTimeZone = $dateTimeValue->getWrittenDateTime()->getTimezone();
+        $this->dateTimeZone = $dateTimeValue->getTimezone();
 
         if ($this->dateTimeValue->withTimezone() && $this->dateTimeValue->hasNamedTimezone() && ! $this->isUTC()) {
             $this->addParameter(new Parameter('TZID', $this->dateTimeZone->getName()));

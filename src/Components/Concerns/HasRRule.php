@@ -83,7 +83,7 @@ trait HasRRule
         if ($this->rrule) {
             $property = is_string($this->rrule)
                 ? TextProperty::create('RRULE', $this->rrule)->withoutEscaping()
-                : RRuleProperty::create('RRULE', $this->rrule, $startsWithTimezone, $startsAsDate);
+                : RRuleProperty::create('RRULE', $this->rrule, $startsWithTimezone, $startsAsDate, $startsWithTimezone);
 
             $payload->property($property);
         }

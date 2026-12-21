@@ -110,16 +110,6 @@ it('will transform a UTC timezone offset to UTC', function ($offset, $expectedOu
     ];
 });
 
-it('will keep the time of a UTC offset or abbreviation timezone when written without timezone', function ($timezone) {
-    $date = new DateTime('16 may 2019 12:10:15', new DateTimeZone($timezone));
-
-    $property = DateTimeProperty::fromDateTime('STARTS', $date, true, false);
-
-    PropertyExpectation::create($property)
-        ->expectOutput('20190516T121015')
-        ->expectParameterCount(0);
-})->with(['+02:00', 'EDT']);
-
 it('will keep the date of a UTC offset or abbreviation timezone when time is not given', function ($timezone) {
     $date = new DateTime('16 may 2019 01:00:00', new DateTimeZone($timezone));
 

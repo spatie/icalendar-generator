@@ -7,11 +7,9 @@ use function PHPUnit\Framework\assertInstanceOf;
 use Spatie\IcalendarGenerator\Components\Calendar;
 use Spatie\IcalendarGenerator\Components\Event;
 use Spatie\IcalendarGenerator\Components\Timezone;
-use Spatie\IcalendarGenerator\Enums\RecurrenceFrequency;
 
 use Spatie\IcalendarGenerator\Tests\PayloadExpectation;
 use Spatie\IcalendarGenerator\Tests\PropertyExpectation;
-use Spatie\IcalendarGenerator\ValueObjects\RRule;
 
 test('it can create a calendar', function () {
     $payload = Calendar::create()->resolvePayload();
@@ -330,8 +328,7 @@ test('it writes an event with an abbreviation timezone in UTC', function () {
     $start = new DateTimeImmutable('2026-07-01 10:00:00 EDT');
     $event = Event::create('Meeting')
         ->startsAt($start)
-        ->endsAt($start->modify('+1 hour'))
-        ->rrule(RRule::frequency(RecurrenceFrequency::Daily)->until($start->modify('+1 week')));
+        ->endsAt($start->modify('+1 hour'));
 
     $ics = Calendar::create('Example')
         ->event($event)
@@ -340,37 +337,5 @@ test('it writes an event with an abbreviation timezone in UTC', function () {
     expect($ics)
         ->not->toContain('TZID:EDT')
         ->toContain('DTSTART:20260701T140000Z')
-        ->toContain('DTEND:20260701T150000Z')
-        ->toContain('RRULE:FREQ=DAILY;UNTIL=20260708T140000Z');
-});
-
-test('it keeps the time of an event with an abbreviation timezone when written without timezone', function () {
-    $start = new DateTimeImmutable('2026-07-01 10:00:00 EDT');
-    $event = Event::create('Meeting')
-        ->startsAt($start)
-        ->endsAt($start->modify('+1 hour'));
-
-    $ics = Calendar::create('Example')
-        ->withoutTimezone()
-        ->event($event)
-        ->get();
-
-    expect($ics)
-        ->not->toContain('TZID')
-        ->toContain('DTSTART:20260701T100000')
-        ->toContain('DTEND:20260701T110000');
-});
-
-test('it keeps the date of a full day event with an abbreviation timezone', function () {
-    $event = Event::create('Holiday')
-        ->startsAt(new DateTimeImmutable('2026-07-01 01:00:00 ACDT'))
-        ->fullDay();
-
-    $ics = Calendar::create('Example')
-        ->event($event)
-        ->get();
-
-    expect($ics)
-        ->not->toContain('TZID:ACDT')
-        ->toContain('DTSTART;VALUE=DATE:20260701');
+        ->toContain('DTEND:20260701T150000Z');
 });

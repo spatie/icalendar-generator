@@ -273,9 +273,10 @@ test('it writes the end of a recurrence rule in utc when the start has a timezon
     'previous utc day' => ['2024-06-03 00:15 Asia/Kathmandu', '2024-06-07 00:15 Asia/Kathmandu', '20240606T183000Z'],
     'next utc day' => ['2024-06-03 23:45 America/St_Johns', '2024-06-07 23:45 America/St_Johns', '20240608T021500Z'],
     'different until timezone' => ['2024-06-03 09:00 America/New_York', '2024-06-07 19:00 Asia/Tokyo', '20240607T100000Z'],
+    'abbreviation timezone' => ['2024-06-03 09:00 EDT', '2024-06-07 09:00 EDT', '20240607T130000Z'],
 ]);
 
-test('it keeps the end of a recurrence rule in local time when the start has no timezone', function (string $timezoneName) {
+test('it keeps the start and the recurrence end in local time when the event has no timezone', function (string $timezoneName) {
     $timezone = new DateTimeZone($timezoneName);
 
     $payload = Event::create('Standup')
@@ -283,6 +284,10 @@ test('it keeps the end of a recurrence rule in local time when the start has no 
         ->startsAt(new DateTimeImmutable('2024-06-03 09:00', $timezone))
         ->rrule(RRule::frequency(RecurrenceFrequency::Daily)->until(new DateTimeImmutable('2024-06-07 09:00', $timezone)))
         ->resolvePayload();
+
+    PropertyExpectation::create($payload, 'DTSTART')
+        ->expectOutput('20240603T090000')
+        ->expectParameterCount(0);
 
     PropertyExpectation::create($payload, 'RRULE')
         ->expectOutput('FREQ=DAILY;UNTIL=20240607T090000');

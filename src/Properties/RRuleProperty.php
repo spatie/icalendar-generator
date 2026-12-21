@@ -6,9 +6,14 @@ use Spatie\IcalendarGenerator\ValueObjects\RRule;
 
 class RRuleProperty extends Property
 {
-    public static function create(string $name, RRule $recurrenceRule, bool $untilInUtc = false, bool $untilAsDate = false): self
-    {
-        return new self($name, $recurrenceRule, $untilInUtc, $untilAsDate);
+    public static function create(
+        string $name,
+        RRule $recurrenceRule,
+        bool $untilInUtc = false,
+        bool $untilAsDate = false,
+        bool $startingWithTimezone = false,
+    ): self {
+        return new self($name, $recurrenceRule, $untilInUtc, $untilAsDate, $startingWithTimezone);
     }
 
     public function __construct(
@@ -16,6 +21,7 @@ class RRuleProperty extends Property
         protected RRule $recurrenceRule,
         protected bool $untilInUtc = false,
         protected bool $untilAsDate = false,
+        protected bool $startingWithTimezone = false,
     ) {
         $this->name = $name;
     }
@@ -24,7 +30,7 @@ class RRuleProperty extends Property
     {
         $segments = [];
 
-        foreach ($this->recurrenceRule->compose($this->untilInUtc, $this->untilAsDate) as $property => $value) {
+        foreach ($this->recurrenceRule->compose($this->untilInUtc, $this->untilAsDate, $this->startingWithTimezone) as $property => $value) {
             $segments[] = "{$property}={$value}";
         }
 

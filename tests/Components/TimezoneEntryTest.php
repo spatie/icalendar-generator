@@ -5,6 +5,7 @@ use Spatie\IcalendarGenerator\Components\TimezoneEntry;
 use Spatie\IcalendarGenerator\Enums\RecurrenceFrequency;
 use Spatie\IcalendarGenerator\Enums\TimezoneEntryType;
 use Spatie\IcalendarGenerator\Tests\PayloadExpectation;
+use Spatie\IcalendarGenerator\Tests\PropertyExpectation;
 use Spatie\IcalendarGenerator\Timezones\TimezoneTransition;
 use Spatie\IcalendarGenerator\Timezones\TimezoneTransitionsResolver;
 use Spatie\IcalendarGenerator\ValueObjects\RRule;
@@ -84,6 +85,22 @@ test('it can set a rrule', function () {
     PayloadExpectation::create($payload)
         ->expectPropertyValue('RRULE', RRule::frequency(RecurrenceFrequency::Daily));
 });
+
+test('it writes the start of a rrule in the same local time as the entry', function (string $timezone) {
+    $starts = new DateTime('16 may 2020 12:00:00', new DateTimeZone($timezone));
+
+    $payload = TimezoneEntry::create(
+        TimezoneEntryType::Standard,
+        $starts,
+        '+00:00',
+        '+02:00'
+    )
+        ->rrule(RRule::frequency(RecurrenceFrequency::Daily)->starting($starts))
+        ->resolvePayload();
+
+    PropertyExpectation::create($payload, 'DTSTART')->expectOutput('20200516T120000');
+    PropertyExpectation::create($payload, 'RRULE')->expectOutput('FREQ=DAILY;DTSTART=20200516T120000');
+})->with(['Europe/Brussels', '+02:00', 'EDT']);
 
 test('it can write out a timezone entry', function () {
     $payload = TimezoneEntry::create(
