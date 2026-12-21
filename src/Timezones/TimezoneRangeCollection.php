@@ -79,6 +79,10 @@ class TimezoneRangeCollection
 
     protected function addDateTimeInterface(DateTimeInterface $date): void
     {
+        if ($date->getTimezone()->getLocation() === false) {
+            return;
+        }
+
         $this->addEntry(
             $date->getTimezone()->getName(),
             $date

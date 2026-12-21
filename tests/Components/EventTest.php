@@ -275,8 +275,8 @@ test('it writes the end of a recurrence rule in utc when the start has a timezon
     'different until timezone' => ['2024-06-03 09:00 America/New_York', '2024-06-07 19:00 Asia/Tokyo', '20240607T100000Z'],
 ]);
 
-test('it keeps the end of a recurrence rule in local time when the start has no timezone', function () {
-    $timezone = new DateTimeZone('America/New_York');
+test('it keeps the end of a recurrence rule in local time when the start has no timezone', function (string $timezoneName) {
+    $timezone = new DateTimeZone($timezoneName);
 
     $payload = Event::create('Standup')
         ->withoutTimezone()
@@ -286,7 +286,7 @@ test('it keeps the end of a recurrence rule in local time when the start has no 
 
     PropertyExpectation::create($payload, 'RRULE')
         ->expectOutput('FREQ=DAILY;UNTIL=20240607T090000');
-});
+})->with(['America/New_York', '+02:00', 'EDT']);
 
 test('it can set a recurrence rule as a string', function () {
     $payload = Event::create('A recurring event')

@@ -7,9 +7,11 @@ use function PHPUnit\Framework\assertInstanceOf;
 use Spatie\IcalendarGenerator\Components\Calendar;
 use Spatie\IcalendarGenerator\Components\Event;
 use Spatie\IcalendarGenerator\Components\Timezone;
+use Spatie\IcalendarGenerator\Enums\RecurrenceFrequency;
 
 use Spatie\IcalendarGenerator\Tests\PayloadExpectation;
 use Spatie\IcalendarGenerator\Tests\PropertyExpectation;
+use Spatie\IcalendarGenerator\ValueObjects\RRule;
 
 test('it can create a calendar', function () {
     $payload = Calendar::create()->resolvePayload();
@@ -328,7 +330,8 @@ test('it writes an event with an abbreviation timezone in UTC', function () {
     $start = new DateTimeImmutable('2026-07-01 10:00:00 EDT');
     $event = Event::create('Meeting')
         ->startsAt($start)
-        ->endsAt($start->modify('+1 hour'));
+        ->endsAt($start->modify('+1 hour'))
+        ->rrule(RRule::frequency(RecurrenceFrequency::Daily)->until($start->modify('+1 week')));
 
     $ics = Calendar::create('Example')
         ->event($event)
@@ -337,7 +340,8 @@ test('it writes an event with an abbreviation timezone in UTC', function () {
     expect($ics)
         ->not->toContain('TZID:EDT')
         ->toContain('DTSTART:20260701T140000Z')
-        ->toContain('DTEND:20260701T150000Z');
+        ->toContain('DTEND:20260701T150000Z')
+        ->toContain('RRULE:FREQ=DAILY;UNTIL=20260708T140000Z');
 });
 
 test('it keeps the time of an event with an abbreviation timezone when written without timezone', function () {

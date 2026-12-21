@@ -115,10 +115,6 @@ class DateTimeValue implements HasTimezones
 
     public function getTimezoneRangeCollection(): TimezoneRangeCollection
     {
-        if (! $this->hasNamedTimezone()) {
-            return TimezoneRangeCollection::create();
-        }
-
         return TimezoneRangeCollection::create()->add($this->dateTime);
     }
 
