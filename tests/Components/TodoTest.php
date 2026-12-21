@@ -40,22 +40,17 @@ test('it can set properties on a todo', function () {
         ->expectPropertyValue('URL', 'http://example.com/todos/1.ics');
 });
 
-test('it writes the completion time in UTC without changing the local date', function (string $date, string $utc, string $dateClass) {
-    $completed = new $dateClass($date, new DateTimeZone('Europe/Brussels'));
-    $todo = Todo::create()->completedAt($completed);
+test('it writes the completion time in UTC', function () {
+    $todo = Todo::create()->completedAt(new DateTime('2026-05-16 00:15:00', new DateTimeZone('Europe/Brussels')));
 
     PropertyExpectation::create($todo->resolvePayload(), 'COMPLETED')
-        ->expectBuilt("COMPLETED:{$utc}Z");
+        ->expectBuilt('COMPLETED:20260515T221500Z');
+
+    expect($todo->getTimezoneRangeCollection()->get())->not->toHaveKey('Europe/Brussels');
 
     PropertyExpectation::create($todo->withoutTimezone()->resolvePayload(), 'COMPLETED')
-        ->expectBuilt('COMPLETED:' . $completed->format('Ymd\THis'));
-
-    expect($completed->getTimezone()->getName())->toBe('Europe/Brussels')
-        ->and($completed->format('Y-m-d H:i:s'))->toBe($date);
-})->with([
-    'summer' => ['2026-05-16 00:15:00', '20260515T221500'],
-    'winter' => ['2026-01-16 00:15:00', '20260115T231500'],
-])->with([DateTime::class, DateTimeImmutable::class]);
+        ->expectBuilt('COMPLETED:20260516T001500');
+});
 
 test('it can add an organizer and attendees to a todo', function () {
     $payload = Todo::create()

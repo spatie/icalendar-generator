@@ -211,7 +211,6 @@ class Todo extends Component implements HasTimezones
             ->add($this->starts)
             ->add($this->due)
             ->add($this->created)
-            ->add($this->completed)
             ->add(...$this->getRRuleTimezoneEntries());
     }
 

@@ -633,8 +633,6 @@ Todo::create()
     ->completedAt(new DateTime('2023-12-25 12:00:00'));
 ```
 
-By default, `completedAt()` writes the completion time in UTC. With `withoutTimezone()`, the value has no time zone designator.
-
 You can set the percentage complete as such:
 
 ```php
