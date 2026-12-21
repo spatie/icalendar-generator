@@ -33,7 +33,7 @@ test('it writes a zoned absolute trigger in UTC', function (string $date, string
         ->expectBuilt("TRIGGER;VALUE=DATE-TIME:{$utc}Z");
 
     PropertyExpectation::create($alert->withoutTimezone()->resolvePayload(), 'TRIGGER')
-        ->expectBuilt("TRIGGER;VALUE=DATE-TIME:{$local}");
+        ->expectBuilt("TRIGGER;VALUE=DATE-TIME:{$utc}Z");
 
     expect($trigger->getTimezone()->getName())->toBe($timezone)
         ->and($trigger->format('Ymd\THis'))->toBe($local);

@@ -6,6 +6,7 @@ use DateTime;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
+use LogicException;
 use Spatie\IcalendarGenerator\Timezones\HasTimezones;
 use Spatie\IcalendarGenerator\Timezones\TimezoneRangeCollection;
 
@@ -19,16 +20,33 @@ class DateTimeValue implements HasTimezones
         return new self($dateTime, $withTime, $withTimezone);
     }
 
+    public static function createUtc(DateTimeInterface $dateTime): self
+    {
+        $utc = new DateTimeZone('UTC');
+
+        return new self(
+            $dateTime instanceof DateTimeImmutable
+                ? $dateTime->setTimezone($utc)
+                : DateTime::createFromInterface($dateTime)->setTimezone($utc),
+            utc: true,
+        );
+    }
+
     public function __construct(
         protected DateTimeInterface $dateTime,
         protected bool $withTime = true,
         protected bool $withTimezone = true,
+        protected bool $utc = false,
     ) {
         $this->cleanupUtcOffsetTimezones();
     }
 
     public function disableTimezone(): self
     {
+        if ($this->utc) {
+            throw new LogicException('A UTC date-time value cannot be written without a time zone');
+        }
+
         $this->withTimezone = false;
 
         return $this;
@@ -56,6 +74,9 @@ class DateTimeValue implements HasTimezones
         return $this->dateTime;
     }
 
+    /**
+     * @deprecated Use DateTimeValue::createUtc() to build a UTC value.
+     */
     public function convertToTimezone(DateTimeZone $dateTimeZone): self
     {
         if (! $this->withTime) {

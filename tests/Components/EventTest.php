@@ -558,3 +558,16 @@ test('it can add a sequence to an event', function () {
     PayloadExpectation::create($payload)
         ->expectPropertyValue('SEQUENCE', 1);
 });
+
+test('it writes an alert at a date in utc when the event has no timezone', function () {
+    $payload = Event::create()
+        ->withoutTimezone()
+        ->alertAt(new DateTime('17 may 2019 11:00:00', new DateTimeZone('Europe/Brussels')))
+        ->resolvePayload();
+
+    PayloadExpectation::create($payload)->expectSubComponent(0, function (PayloadExpectation $expectation) {
+        $expectation->expectProperty('TRIGGER', function (PropertyExpectation $expectation) {
+            $expectation->expectBuilt('TRIGGER;VALUE=DATE-TIME:20190517T090000Z');
+        });
+    });
+});

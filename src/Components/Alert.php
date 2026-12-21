@@ -4,7 +4,6 @@ namespace Spatie\IcalendarGenerator\Components;
 
 use DateInterval;
 use DateTimeInterface;
-use DateTimeZone;
 use Spatie\IcalendarGenerator\ComponentPayload;
 use Spatie\IcalendarGenerator\Properties\DateTimeProperty;
 use Spatie\IcalendarGenerator\Properties\DurationProperty;
@@ -23,8 +22,6 @@ class Alert extends Component
     protected DateInterval $triggerInterval;
 
     protected string $triggerMode = self::TRIGGER_DATE;
-
-    protected bool $withTimezone = true;
 
     public static function date(DateTimeInterface $date, ?string $description = null): self
     {
@@ -90,7 +87,7 @@ class Alert extends Component
     public function triggerDate(DateTimeInterface $triggerAt): Alert
     {
         $this->triggerMode = self::TRIGGER_DATE;
-        $this->triggerDate = DateTimeValue::create($triggerAt, true);
+        $this->triggerDate = DateTimeValue::createUtc($triggerAt);
 
         return $this;
     }
@@ -111,10 +108,11 @@ class Alert extends Component
         return $this;
     }
 
+    /**
+     * @deprecated An absolute trigger is always written in UTC, this method has no effect.
+     */
     public function withoutTimezone(): Alert
     {
-        $this->withTimezone = false;
-
         return $this;
     }
 
@@ -134,14 +132,8 @@ class Alert extends Component
     protected function resolveTriggerProperty(): DateTimeProperty|DurationProperty
     {
         if ($this->triggerMode === self::TRIGGER_DATE) {
-            $date = $this->withTimezone
-                ? (clone $this->triggerDate)->convertToTimezone(new DateTimeZone('UTC'))
-                : (clone $this->triggerDate)->disableTimezone();
-
-            return DateTimeProperty::create(
-                'TRIGGER',
-                $date,
-            )->addParameter(new Parameter('VALUE', 'DATE-TIME'));
+            return DateTimeProperty::create('TRIGGER', $this->triggerDate)
+                ->addParameter(new Parameter('VALUE', 'DATE-TIME'));
         }
 
         $property = DurationProperty::create('TRIGGER', $this->triggerInterval);
