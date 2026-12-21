@@ -40,14 +40,13 @@ class TimezoneTransitionsResolver
         );
 
         if ($transitions === false) {
-            // for timezone '+00:00' DateTimeZone::getTransitions() returns boolean false,
-            // so check for that first and create the fake entry to make it work
+            // Offset timezones like '+00:00' and abbreviations like 'EDT' have no transitions,
+            // so create a single entry with their fixed offset
             $transitions = [
                 [
                     'isdst' => false,
-                    'offset' => 0,
+                    'offset' => $this->timeZone->getOffset($this->start),
                     'ts' => $this->start->getTimestamp(),
-                    'abbr' => 'UTC',
                 ],
             ];
         }
@@ -58,7 +57,6 @@ class TimezoneTransitionsResolver
                 'isdst' => $transitions[0]["isdst"],
                 'offset' => $transitions[0]["offset"],
                 'ts' => $this->start->getTimestamp(),
-                'abbr' => $transitions[0]["abbr"],
             ];
         }
 
