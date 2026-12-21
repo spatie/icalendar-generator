@@ -211,7 +211,6 @@ class Todo extends Component implements HasTimezones
             ->add($this->starts)
             ->add($this->due)
             ->add($this->created)
-            ->add($this->completed)
             ->add(...$this->getRRuleTimezoneEntries());
     }
 
@@ -268,7 +267,14 @@ class Todo extends Component implements HasTimezones
         }
 
         if ($this->completed) {
-            $payload->property(DateTimeProperty::fromDateTime('COMPLETED', $this->completed->getDateTime(), true, $this->withTimezone));
+            $completed = DateTimeValue::create($this->completed->getDateTime());
+
+            $payload->property(DateTimeProperty::create(
+                'COMPLETED',
+                $this->withTimezone
+                    ? $completed->convertToTimezone(new DateTimeZone('UTC'))
+                    : $completed->disableTimezone()
+            ));
         }
 
         if ($this->percentCompleted !== null) {

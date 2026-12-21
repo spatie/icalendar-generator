@@ -40,6 +40,18 @@ test('it can set properties on a todo', function () {
         ->expectPropertyValue('URL', 'http://example.com/todos/1.ics');
 });
 
+test('it writes the completion time in UTC', function () {
+    $todo = Todo::create()->completedAt(new DateTime('2026-05-16 00:15:00', new DateTimeZone('Europe/Brussels')));
+
+    PropertyExpectation::create($todo->resolvePayload(), 'COMPLETED')
+        ->expectBuilt('COMPLETED:20260515T221500Z');
+
+    expect($todo->getTimezoneRangeCollection()->get())->not->toHaveKey('Europe/Brussels');
+
+    PropertyExpectation::create($todo->withoutTimezone()->resolvePayload(), 'COMPLETED')
+        ->expectBuilt('COMPLETED:20260516T001500');
+});
+
 test('it can add an organizer and attendees to a todo', function () {
     $payload = Todo::create()
         ->organizer('owner@example.com', 'Owner')
