@@ -2,6 +2,51 @@
 
 All notable changes to `icalendar-generator` will be documented in this file
 
+## 3.4.0 - 2026-12-21
+
+A round of time zone fixes for abbreviation time zones like `EDT`, for UTC-only properties, and for dates written without a time zone.
+
+### Fix VTIMEZONE offsets for abbreviation timezones (#188)
+
+An event created with a time zone abbreviation like `EDT` got a `VTIMEZONE` with an offset of `+0000`, so calendar apps showed it four hours early (#187). PHP returns no transitions for abbreviations, and the fallback for that case always used an offset of zero. The fallback now uses the real offset of the time zone.
+
+Thanks @MohannadElemary.
+
+### Write VTODO completion times in UTC (#189)
+
+A task completed at 00:15 in Brussels was written as `COMPLETED;TZID=Europe/Brussels:20260516T001500`. RFC 5545 requires `COMPLETED` to be in UTC, so it is now written as `COMPLETED:20260515T221500Z`.
+
+Thanks @ssyunuss.
+
+### Always write UTC-only date-time properties in UTC (#191)
+
+RFC 5545 requires `DTSTAMP`, `LAST-MODIFIED`, an absolute `TRIGGER` and `COMPLETED` to be in UTC. These are now always written in UTC with a `Z`, also when `withoutTimezone()` is used. `withoutTimezone()` now only affects wall-clock properties like `DTSTART`, `DTEND`, `DUE`, `RDATE`, `EXDATE` and the `UNTIL` of a recurrence rule.
+
+If you use `withoutTimezone()` with an alert at an absolute date, its `TRIGGER` changes from a floating time to a fixed UTC moment. Pass the date in the time zone you mean.
+
+`Alert::withoutTimezone()`, `DateTimeValue::convertToTimezone()` and the `$withTime` argument of `createdAt()` and `Todo::completedAt()` are deprecated and will be removed in the next major version.
+
+### Convert abbreviation timezones to UTC (#190)
+
+Dates in a UTC offset time zone (`+02:00`) or an abbreviation time zone (`EDT`) are now written in UTC, without a `VTIMEZONE`. Abbreviations were written with `TZID=EDT` before. That is not an IANA name, so a client that looked up the name itself could still get the time wrong.
+
+```php
+Event::create('Meeting')
+    ->startsAt(new DateTimeImmutable('2026-07-01 10:00 EDT'));
+
+// DTSTART:20260701T140000Z
+```
+This also fixes two bugs for UTC offsets. With `withoutTimezone()`, a `+02:00` event at 10:00 was written as 08:00, and it now stays at 10:00. A full day event at 01:00 `+02:00` moved to the previous day, and it now keeps its date.
+
+### What's Changed
+
+* Fix VTIMEZONE offsets for abbreviation timezones by @MohannadElemary in https://github.com/spatie/icalendar-generator/pull/188
+* Write VTODO completion times in UTC by @ssyunuss in https://github.com/spatie/icalendar-generator/pull/189
+* Convert abbreviation timezones to UTC by @rubenvanassche in https://github.com/spatie/icalendar-generator/pull/190
+* Always write UTC-only date-time properties in UTC by @rubenvanassche in https://github.com/spatie/icalendar-generator/pull/191
+
+**Full Changelog**: https://github.com/spatie/icalendar-generator/compare/3.3.9...3.4.0
+
 ## 3.3.9 - 2026-12-18
 
 Two fixes for how property parameter values are written.
