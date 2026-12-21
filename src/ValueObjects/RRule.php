@@ -129,16 +129,15 @@ class RRule implements HasTimezones
     /**
      * @param bool $untilInUtc Write UNTIL as a UTC time, required when DTSTART has a timezone (RFC 5545 3.3.10)
      * @param bool $untilAsDate Write UNTIL as a DATE to match a date-only DTSTART
-     * @param bool $startingWithTimezone Write DTSTART like a DTSTART with a timezone, so in UTC for UTC offset and abbreviation timezones
      *
      * @return array<string, string|int>
      */
-    public function compose(bool $untilInUtc = false, bool $untilAsDate = false, bool $startingWithTimezone = false): array
+    public function compose(bool $untilInUtc = false, bool $untilAsDate = false): array
     {
         $properties = ['FREQ' => $this->frequency->value];
 
         if ($this->starting !== null) {
-            $properties['DTSTART'] = DateTimeValue::create($this->starting, withTimezone: $startingWithTimezone)->format();
+            $properties['DTSTART'] = DateTimeValue::create($this->starting, withTimezone: $untilInUtc)->format();
         }
 
         if ($this->until !== null) {
