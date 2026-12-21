@@ -85,7 +85,9 @@ it('will transform a UTC timezone offset to UTC', function ($offset, $expectedOu
 
     $property = DateTimeProperty::fromDateTime('STARTS', $date, true);
 
-    PropertyExpectation::create($property)->expectOutput($expectedOutput);
+    PropertyExpectation::create($property)
+        ->expectOutput($expectedOutput)
+        ->expectParameterCount(0);
 })->with(function () {
     yield [
         '+02:00',
@@ -96,4 +98,35 @@ it('will transform a UTC timezone offset to UTC', function ($offset, $expectedOu
         '-02:00',
         '20190516T141015Z',
     ];
+
+    yield [
+        'EDT',
+        '20190516T161015Z',
+    ];
+
+    yield [
+        'NST',
+        '20190516T154015Z',
+    ];
 });
+
+it('will keep the time of a UTC offset or abbreviation timezone when written without timezone', function ($timezone) {
+    $date = new DateTime('16 may 2019 12:10:15', new DateTimeZone($timezone));
+
+    $property = DateTimeProperty::fromDateTime('STARTS', $date, true, false);
+
+    PropertyExpectation::create($property)
+        ->expectOutput('20190516T121015')
+        ->expectParameterCount(0);
+})->with(['+02:00', 'EDT']);
+
+it('will keep the date of a UTC offset or abbreviation timezone when time is not given', function ($timezone) {
+    $date = new DateTime('16 may 2019 01:00:00', new DateTimeZone($timezone));
+
+    $property = DateTimeProperty::fromDateTime('STARTS', $date);
+
+    PropertyExpectation::create($property)
+        ->expectOutput('20190516')
+        ->expectParameterCount(1)
+        ->expectParameterValue('VALUE', 'DATE');
+})->with(['+02:00', 'ACDT']);

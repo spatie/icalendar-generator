@@ -38,7 +38,6 @@ class DateTimeValue implements HasTimezones
         protected bool $withTimezone = true,
         protected bool $utc = false,
     ) {
-        $this->cleanupUtcOffsetTimezones();
     }
 
     public function disableTimezone(): self
@@ -56,7 +55,7 @@ class DateTimeValue implements HasTimezones
     {
         $format = $this->withTime ? 'Ymd\THis' : 'Ymd';
 
-        return $this->dateTime->format($format);
+        return $this->getWrittenDateTime()->format($format);
     }
 
     public function hasTime(): bool
@@ -72,6 +71,28 @@ class DateTimeValue implements HasTimezones
     public function getDateTime(): DateTimeInterface
     {
         return $this->dateTime;
+    }
+
+    public function getWrittenDateTime(): DateTimeInterface
+    {
+        if (! $this->withTime) {
+            return $this->dateTime;
+        }
+
+        if (! $this->withTimezone) {
+            return $this->dateTime;
+        }
+
+        if ($this->hasNamedTimezone()) {
+            return $this->dateTime;
+        }
+
+        return DateTimeImmutable::createFromInterface($this->dateTime)->setTimezone(new DateTimeZone('UTC'));
+    }
+
+    public function hasNamedTimezone(): bool
+    {
+        return $this->dateTime->getTimezone()->getLocation() !== false;
     }
 
     /**
@@ -94,28 +115,15 @@ class DateTimeValue implements HasTimezones
 
     public function getTimezoneRangeCollection(): TimezoneRangeCollection
     {
+        if (! $this->hasNamedTimezone()) {
+            return TimezoneRangeCollection::create();
+        }
+
         return TimezoneRangeCollection::create()->add($this->dateTime);
     }
 
     public function __toString(): string
     {
         return $this->format();
-    }
-
-    protected function cleanupUtcOffsetTimezones(): void
-    {
-        $timezone = $this->dateTime->getTimezone();
-
-        if ($timezone === false) {
-            return;
-        }
-
-        $name = $timezone->getName();
-
-        if (preg_match('/^[+\-]\d{2}:\d{2}$/', $name) !== 1) {
-            return;
-        }
-
-        $this->dateTime = (clone $this->dateTime)->setTimezone(new DateTimeZone('UTC'));
     }
 }

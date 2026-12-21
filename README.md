@@ -370,13 +370,19 @@ Calendar::create()
     ...
 ```
 
-Quick note, when using UTC offsets as timezones(e.g. `+02:00`), no Timezone components will be added automatically and the dates will automatically be converted to UTC.
+Quick note, when using UTC offsets (like `+02:00`) or abbreviations (like `EDT`) as timezones, no Timezone components will be added automatically and the dates will automatically be converted to UTC.
 
 ``` php
 $starts = new DateTime('6 march 2019 12:00', new DateTimeZone('+02:00'));
 
 Event::create()->startsAt($starts); // DTSTART will be 20190306T100000Z
+
+$starts = new DateTime('6 march 2019 12:00 EDT');
+
+Event::create()->startsAt($starts); // DTSTART will be 20190306T160000Z
 ```
+
+Dates without a time and dates written without a timezone keep their local date and time.
 
 You can manually add timezones to a calendar if desired as such:
 
