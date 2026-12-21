@@ -40,15 +40,13 @@ class TimezoneTransitionsResolver
         );
 
         if ($transitions === false) {
-            // Fixed-offset and abbreviation timezones (e.g. '+00:00', 'EDT') return false
-            // from DateTimeZone::getTransitions(), so synthesize a single STANDARD entry
-            // using the timezone's offset at $this->start.
+            // Offset timezones like '+00:00' and abbreviations like 'EDT' have no transitions,
+            // so create a single entry with their fixed offset
             $transitions = [
                 [
                     'isdst' => false,
                     'offset' => $this->timeZone->getOffset($this->start),
                     'ts' => $this->start->getTimestamp(),
-                    'abbr' => $this->timeZone->getName(),
                 ],
             ];
         }
@@ -59,7 +57,6 @@ class TimezoneTransitionsResolver
                 'isdst' => $transitions[0]["isdst"],
                 'offset' => $transitions[0]["offset"],
                 'ts' => $this->start->getTimestamp(),
-                'abbr' => $transitions[0]["abbr"],
             ];
         }
 
