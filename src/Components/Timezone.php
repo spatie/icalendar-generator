@@ -62,6 +62,11 @@ class Timezone extends Component
         return $this;
     }
 
+    public function getIdentifier(): string
+    {
+        return $this->identifier;
+    }
+
     public function getComponentType(): string
     {
         return 'VTIMEZONE';

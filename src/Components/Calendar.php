@@ -259,9 +259,18 @@ class Calendar extends Component implements HasTimezones
             return $this->timezones;
         }
 
-        $timezones = [];
+        $timezones = $this->timezones;
+
+        $manualIdentifiers = array_map(
+            fn (Timezone $timezone) => $timezone->getIdentifier(),
+            $this->timezones
+        );
 
         foreach ($this->getTimezoneRangeCollection()->get() as $timezoneIdentifier => ['min' => $min, 'max' => $max]) {
+            if (in_array($timezoneIdentifier, $manualIdentifiers, true)) {
+                continue;
+            }
+
             $transitionsResolver = new TimezoneTransitionsResolver(
                 new DateTimeZone($timezoneIdentifier),
                 $min,

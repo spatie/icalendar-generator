@@ -7,6 +7,8 @@ use function PHPUnit\Framework\assertInstanceOf;
 use Spatie\IcalendarGenerator\Components\Calendar;
 use Spatie\IcalendarGenerator\Components\Event;
 use Spatie\IcalendarGenerator\Components\Timezone;
+use Spatie\IcalendarGenerator\Components\TimezoneEntry;
+use Spatie\IcalendarGenerator\Enums\TimezoneEntryType;
 
 use Spatie\IcalendarGenerator\Tests\PayloadExpectation;
 use Spatie\IcalendarGenerator\Tests\PropertyExpectation;
@@ -322,6 +324,47 @@ test('it can add timezone components manually', function () {
     PayloadExpectation::create($payload)
         ->expectSubComponentCount(3)
         ->expectSubComponents($timezoneA, $timezoneB, $timezoneC);
+});
+
+test('it adds manual timezone components next to the automatic ones', function () {
+    $timezone = Timezone::create('America/New_York');
+
+    $payload = Calendar::create()
+        ->timezone($timezone)
+        ->event(
+            Event::create()
+                ->createdAt(new DateTime('16 may 2020 12:00:00', new DateTimeZone('UTC')))
+                ->startsAt(new DateTime('16 may 2020 12:00:00', new DateTimeZone('Europe/Brussels')))
+        )
+        ->resolvePayload();
+
+    $identifiers = array_map(
+        fn (Timezone $timezone) => $timezone->getIdentifier(),
+        array_values(array_filter(
+            $payload->getSubComponents(),
+            fn ($component) => $component instanceof Timezone
+        ))
+    );
+
+    expect($payload->getSubComponents()[0])->toBe($timezone);
+    expect($identifiers)->toBe(['America/New_York', 'Europe/Brussels', 'UTC']);
+});
+
+test('it uses a manual timezone component instead of the automatic one for the same timezone', function () {
+    $timezone = Timezone::create('Europe/Brussels')->entry(TimezoneEntry::create(
+        TimezoneEntryType::Daylight,
+        new DateTime('29 march 2020 02:00:00'),
+        '+0100',
+        '+0200'
+    ));
+
+    $ics = Calendar::create()
+        ->timezone($timezone)
+        ->event(Event::create()->startsAt(new DateTime('16 may 2020 12:00:00', new DateTimeZone('Europe/Brussels'))))
+        ->get();
+
+    expect(substr_count($ics, 'TZID:Europe/Brussels'))->toBe(1);
+    expect($ics)->toContain($timezone->toString());
 });
 
 test('it writes an event with an abbreviation timezone in UTC', function () {
