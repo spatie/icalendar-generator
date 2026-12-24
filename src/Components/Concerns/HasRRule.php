@@ -95,6 +95,10 @@ trait HasRRule
 
         foreach (['RDATE' => $this->recurrenceDates, 'EXDATE' => $this->excludedRecurrenceDates] as $name => $dates) {
             foreach ($dates as $date) {
+                if ($startsAsDate) {
+                    $date = DateTimeValue::create($date->getDateTime(), withTime: false);
+                }
+
                 $value = $withTimezone ? $date : (clone $date)->disableTimezone();
                 $payload->property(self::dateTimePropertyWithSpecifiedType($name, $value));
             }
