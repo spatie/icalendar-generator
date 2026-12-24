@@ -362,6 +362,8 @@ Each calendar should have Timezone components describing the timezones used with
 
 Creating such Timezone components is quite complicated. That's why this package will automatically add them for you without configuration.
 
+When an event is repeated, its timezone is described until the last repetition. For recurrence rules without an `UNTIL`, this will be the next ten years.
+
 You can disable this behaviour as such:
 
 ``` php

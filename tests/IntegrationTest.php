@@ -219,3 +219,52 @@ test('recurrence dates follow the timezone setting of the component', function (
     expect($component->toString())->toContain("RDATE;TZID=Europe/Brussels;VALUE=DATE-TIME:20260523T143000\r\n")
         ->toContain("EXDATE;TZID=Europe/Brussels;VALUE=DATE-TIME:20260530T143000\r\n");
 })->with([Event::class, Todo::class]);
+
+test('it describes the timezone of a recurring component for the coming years', function (string $componentClass, RRule|string $rrule, ?DateTime $until = null) {
+    $component = $componentClass::create()
+        ->startsAt(new DateTimeImmutable('2050-01-15 10:00', new DateTimeZone('Europe/Brussels')));
+
+    is_string($rrule)
+        ? $component->rruleAsString($rrule, until: $until)
+        : $component->rrule($rrule);
+
+    $output = $component instanceof Event
+        ? Calendar::create()->event($component)->toString()
+        : Calendar::create()->todo($component)->toString();
+
+    expect($output)
+        ->toContain("DTSTART:20491031T030000\r\nTZOFFSETFROM:+0200\r\nTZOFFSETTO:+0100\r\n")
+        ->toContain("DTSTART:20590330T020000\r\nTZOFFSETFROM:+0100\r\nTZOFFSETTO:+0200\r\n")
+        ->toContain("DTSTART:20591026T030000\r\nTZOFFSETFROM:+0200\r\nTZOFFSETTO:+0100\r\n");
+})->with([Event::class, Todo::class])->with([
+    'no end' => [RRule::frequency(RecurrenceFrequency::Weekly)],
+    'a count' => [RRule::frequency(RecurrenceFrequency::Weekly)->times(500)],
+    'until in another timezone' => [RRule::frequency(RecurrenceFrequency::Weekly)->until(new DateTime('2060-01-01 UTC'))],
+    'a string' => ['FREQ=WEEKLY'],
+    'a string with until in another timezone' => ['FREQ=WEEKLY;UNTIL=20600101T000000Z', new DateTime('2060-01-01 UTC')],
+]);
+
+test('it describes the timezone of a recurring event that started long ago for the coming years', function () {
+    $output = Calendar::create()->event(
+        Event::create()
+            ->startsAt(new DateTime('2015-01-15 10:00', new DateTimeZone('Europe/Brussels')))
+            ->rrule(RRule::frequency(RecurrenceFrequency::Weekly))
+    )->toString();
+
+    preg_match_all('/BEGIN:DAYLIGHT\r\nDTSTART:(\d{4})/', $output, $matches);
+
+    $lastYear = (int) (new DateTime('+9 years'))->format('Y');
+
+    expect($matches[1])->toContain(...array_map('strval', range(2015, $lastYear)));
+});
+
+test('it does not describe the timezone of a recurring full day event for the coming years', function () {
+    $output = Calendar::create()->event(
+        Event::create()
+            ->fullDay()
+            ->startsAt(new DateTime('2050-01-15', new DateTimeZone('Europe/Brussels')))
+            ->rrule(RRule::frequency(RecurrenceFrequency::Weekly))
+    )->toString();
+
+    expect($output)->not->toContain('DTSTART:2051');
+});
