@@ -44,13 +44,12 @@ test('it will not use a specific UTC format when time is not given', function ()
         ->expectParameterValue('VALUE', 'DATE');
 });
 
-test('it will use a non-UTC timezone format when time is not given', function () {
+test('it will omit the timezone when time is not given', function () {
     $property = DateTimeProperty::fromDateTime('STARTS', $this->date, false);
 
     PropertyExpectation::create($property)
         ->expectOutput('20190516')
-        ->expectParameterCount(2)
-        ->expectParameterValue('TZID', 'Europe/Brussels')
+        ->expectParameterCount(1)
         ->expectParameterValue('VALUE', 'DATE');
 });
 

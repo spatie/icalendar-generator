@@ -99,14 +99,12 @@ test('an event can be a full day with timezones', function () {
         ->resolvePayload();
 
     PropertyExpectation::create($payload, 'DTSTART')
-        ->expectParameterCount(2)
-        ->expectParameterValue('VALUE', 'DATE')
-        ->expectParameterValue('TZID', 'Europe/London');
+        ->expectParameterCount(1)
+        ->expectParameterValue('VALUE', 'DATE');
 
     PropertyExpectation::create($payload, 'DTEND')
-        ->expectParameterCount(2)
-        ->expectParameterValue('VALUE', 'DATE')
-        ->expectParameterValue('TZID', 'Europe/London');
+        ->expectParameterCount(1)
+        ->expectParameterValue('VALUE', 'DATE');
 });
 
 test('an event can be a full day without specifying an end', function () {
