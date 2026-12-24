@@ -4,6 +4,7 @@ use function PHPUnit\Framework\assertEquals;
 use function PHPUnit\Framework\assertNotEquals;
 use Spatie\IcalendarGenerator\Enums\TimezoneEntryType;
 
+use Spatie\IcalendarGenerator\Timezones\TimezoneTransition;
 use Spatie\IcalendarGenerator\Timezones\TimezoneTransitionsResolver;
 
 test('it gets the correct timezone transitions', function () {
@@ -132,6 +133,41 @@ test('it can use UTC as timezone', function () {
     assertEquals(TimezoneEntryType::Standard, $transition->type);
     assertEquals(createOffset(0, 0), $transition->offsetFrom);
     assertEquals(createOffset(0, 0), $transition->offsetTo);
+});
+
+test('it describes the offset of dates before the first transition', function (string $timezone, string $date, string $start, string $offset, array $laterStarts) {
+    $resolver = new TimezoneTransitionsResolver(
+        new DateTimeZone($timezone),
+        new DateTimeImmutable($date, new DateTimeZone($timezone)),
+        new DateTimeImmutable($date, new DateTimeZone($timezone))
+    );
+
+    $transitions = $resolver->getTransitions();
+
+    assertEquals($start, $transitions[0]->start->format('Y-m-d\TH:i:s'));
+    assertEquals(TimezoneEntryType::Standard, $transitions[0]->type);
+    assertEquals($offset, $transitions[0]->offsetFrom->format('%R%H%I'));
+    assertEquals($offset, $transitions[0]->offsetTo->format('%R%H%I'));
+    assertEquals($laterStarts, array_map(
+        fn (TimezoneTransition $transition) => $transition->start->format('Y-m-d\TH:i:s'),
+        array_slice($transitions, 1)
+    ));
+})->with([
+    // Changed its offset once, on 1 March 2024
+    'Kazakhstan' => ['Asia/Almaty', '2024-01-15 10:00', '2023-04-20T10:00:00', '+0600', ['2024-03-01T00:00:00']],
+    // Changes its offset around Ramadan, more than ten months after the previous change
+    'Morocco' => ['Africa/Casablanca', '2025-02-10 10:00', '2024-05-16T10:00:00', '+0100', ['2025-02-23T03:00:00', '2025-04-06T02:00:00']],
+]);
+
+test('it does not add an extra transition when there is one before the first date', function () {
+    $date = new DateTimeImmutable('2024-01-15 10:00', new DateTimeZone('Europe/Brussels'));
+
+    $transitions = (new TimezoneTransitionsResolver($date->getTimezone(), $date, $date))->getTransitions();
+
+    assertEquals(
+        ['2023-10-29T03:00:00', '2024-03-31T02:00:00'],
+        array_map(fn (TimezoneTransition $transition) => $transition->start->format('Y-m-d\TH:i:s'), $transitions)
+    );
 });
 
 test('transition start datetime is not in UTC to prevent Z suffix in VTIMEZONE DTSTART', function () {
