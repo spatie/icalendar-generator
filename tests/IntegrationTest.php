@@ -205,6 +205,22 @@ test('it writes timezone observance recurrence until in utc without changing a s
     expect($until)->toEqual($originalUntil);
 })->with([TimezoneEntryType::Standard, TimezoneEntryType::Daylight])->with([DateTime::class, DateTimeImmutable::class]);
 
+test('recurrence dates of a component without a start time are written as dates', function (Event|Todo $component) {
+    $date = new DateTimeImmutable('2026-05-23 12:00:00', new DateTimeZone('Europe/Brussels'));
+
+    $component->repeatOn($date)->doNotRepeatOn($date->modify('+1 week'));
+
+    expect($component->toString())
+        ->toContain("RDATE;TZID=Europe/Brussels;VALUE=DATE:20260523\r\n")
+        ->toContain("EXDATE;TZID=Europe/Brussels;VALUE=DATE:20260530\r\n");
+    expect($component->withoutTimezone()->toString())
+        ->toContain("RDATE;VALUE=DATE:20260523\r\n")
+        ->toContain("EXDATE;VALUE=DATE:20260530\r\n");
+})->with([
+    'full day event' => fn () => Event::create()->fullDay()->startsAt(new DateTime('2026-05-16 Europe/Brussels')),
+    'todo' => fn () => Todo::create()->startsAt(new DateTime('2026-05-16 Europe/Brussels'), withTime: false),
+]);
+
 test('recurrence dates follow the timezone setting of the component', function (string $componentClass) {
     $date = new DateTimeImmutable('2026-05-16 14:30:00', new DateTimeZone('Europe/Brussels'));
     $component = $componentClass::create()
