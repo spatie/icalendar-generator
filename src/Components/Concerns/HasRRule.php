@@ -2,6 +2,7 @@
 
 namespace Spatie\IcalendarGenerator\Components\Concerns;
 
+use DateTimeImmutable;
 use DateTimeInterface;
 use Spatie\IcalendarGenerator\ComponentPayload;
 use Spatie\IcalendarGenerator\Components\Event;
@@ -117,6 +118,23 @@ trait HasRRule
             $this->recurrenceDates,
             $this->excludedRecurrenceDates,
         ];
+    }
+
+    protected function getRecurrenceTimezoneEnd(?DateTimeValue $starts): ?DateTimeInterface
+    {
+        if (! $this->rrule || $starts === null) {
+            return null;
+        }
+
+        $until = is_string($this->rrule)
+            ? $this->rruleUntil
+            : $this->rrule->until;
+
+        if ($until === null) {
+            return null;
+        }
+
+        return DateTimeImmutable::createFromInterface($until)->setTimezone($starts->getTimezone());
     }
 
     protected static function dateTimePropertyWithSpecifiedType(

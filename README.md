@@ -362,6 +362,10 @@ Each calendar should have Timezone components describing the timezones used with
 
 Creating such Timezone components is quite complicated. That's why this package will automatically add them for you without configuration.
 
+For recurring events and to-dos with an `UNTIL`, the automatic timezone components cover that date, even when it is in UTC or another timezone. When using `rruleAsString()`, pass the same end date as its `$until` argument.
+
+Rules without an `UNTIL`, including rules with only a `COUNT`, do not extend the automatic timezone range beyond the explicitly supplied dates. For these rules, supply your own timezone components covering the recurrence, with recurring observances where needed.
+
 You can disable this behaviour as such:
 
 ``` php

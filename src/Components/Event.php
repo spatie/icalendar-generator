@@ -229,7 +229,8 @@ class Event extends Component implements HasTimezones
             ->add($this->starts)
             ->add($this->ends)
             ->add($this->created)
-            ->add(...$this->getRRuleTimezoneEntries());
+            ->add(...$this->getRRuleTimezoneEntries())
+            ->add($this->isFullDay ? null : $this->getRecurrenceTimezoneEnd($this->starts));
     }
 
     protected function payload(): ComponentPayload

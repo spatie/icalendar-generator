@@ -235,3 +235,37 @@ test('recurrence dates follow the timezone setting of the component', function (
     expect($component->toString())->toContain("RDATE;TZID=Europe/Brussels;VALUE=DATE-TIME:20260523T143000\r\n")
         ->toContain("EXDATE;TZID=Europe/Brussels;VALUE=DATE-TIME:20260530T143000\r\n");
 })->with([Event::class, Todo::class]);
+
+test('it describes the start timezone through recurrence until in any timezone', function (string $componentClass, RRule|string $rrule, ?DateTime $until = null) {
+    $component = $componentClass::create()
+        ->startsAt(new DateTimeImmutable('2040-01-15 10:00', new DateTimeZone('Europe/Brussels')));
+
+    is_string($rrule)
+        ? $component->rruleAsString($rrule, until: $until)
+        : $component->rrule($rrule);
+
+    $output = $component instanceof Event
+        ? Calendar::create()->event($component)->toString()
+        : Calendar::create()->todo($component)->toString();
+
+    expect($output)
+        ->toContain("DTSTART:20391030T030000\r\nTZOFFSETFROM:+0200\r\nTZOFFSETTO:+0100\r\n")
+        ->toContain("DTSTART:20590330T020000\r\nTZOFFSETFROM:+0100\r\nTZOFFSETTO:+0200\r\n")
+        ->toContain("DTSTART:20591026T030000\r\nTZOFFSETFROM:+0200\r\nTZOFFSETTO:+0100\r\n");
+})->with([Event::class, Todo::class])->with([
+    'until in the start timezone' => [RRule::frequency(RecurrenceFrequency::Weekly)->until(new DateTime('2060-01-01 Europe/Brussels'))],
+    'until in UTC' => [RRule::frequency(RecurrenceFrequency::Weekly)->until(new DateTime('2060-01-01 UTC'))],
+    'until in another timezone' => [RRule::frequency(RecurrenceFrequency::Weekly)->until(new DateTime('2060-01-01 Asia/Tokyo'))],
+    'a string with until' => ['FREQ=WEEKLY;UNTIL=20600101T000000Z', new DateTime('2060-01-01 UTC')],
+]);
+
+test('it does not extend timezone coverage for a recurring full day event', function () {
+    $output = Calendar::create()->event(
+        Event::create()
+            ->fullDay()
+            ->startsAt(new DateTime('2050-01-15', new DateTimeZone('Europe/Brussels')))
+            ->rrule(RRule::frequency(RecurrenceFrequency::Weekly)->until(new DateTime('2060-01-01 UTC')))
+    )->toString();
+
+    expect($output)->not->toContain('DTSTART:2051');
+});
