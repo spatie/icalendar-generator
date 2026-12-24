@@ -116,27 +116,21 @@ trait HasRRule
         ];
     }
 
-    /**
-     * The last date for which the timezone of the start date should be described. A rule without
-     * an UNTIL can go on for a long time, in that case the timezone is described for ten more years.
-     */
     protected function getRecurrenceTimezoneEnd(?DateTimeValue $starts): ?DateTimeInterface
     {
         if (! $this->rrule || $starts === null) {
             return null;
         }
 
-        $start = DateTimeImmutable::createFromInterface($starts->getDateTime());
-
         $until = is_string($this->rrule)
             ? $this->rruleUntil
             : $this->rrule->until;
 
-        $end = $until !== null
-            ? DateTimeImmutable::createFromInterface($until)
-            : max($start, new DateTimeImmutable())->modify('+10 years');
+        if ($until === null) {
+            return null;
+        }
 
-        return $end->setTimezone($start->getTimezone());
+        return DateTimeImmutable::createFromInterface($until)->setTimezone($starts->getTimezone());
     }
 
     protected static function dateTimePropertyWithSpecifiedType(
