@@ -2,6 +2,22 @@
 
 All notable changes to `icalendar-generator` will be documented in this file
 
+## 3.4.1 - 2026-12-24
+
+Three fixes for recurrence dates and timezone definitions.
+
+* Extend automatic timezone coverage through an explicit recurrence `UNTIL`, including one in UTC or another timezone, in #192.
+* Include the initial timezone offset when an event precedes the first generated transition, in #193.
+* Write all-day recurrence additions and exceptions as `DATE` values, in #194. Date-only properties no longer include the `TZID` parameter, as RFC 5545 requires.
+
+Thanks @tathankochi for all three contributions.
+
+For `rruleAsString()`, supply the recurrence end using its `$until` argument as well. Rules without `UNTIL`, including count-only rules, still need custom timezone components covering their recurrence. The proposed ten-year fallback was removed because it would leave later occurrences with incorrect offsets.
+
+If you compare generated calendars in snapshots, expect changes to initial timezone observances and date-only properties.
+
+**Full changelog**: https://github.com/spatie/icalendar-generator/compare/3.4.0...3.4.1
+
 ## 3.4.0 - 2026-12-21
 
 A round of time zone fixes for abbreviation time zones like `EDT`, for UTC-only properties, and for dates written without a time zone.
