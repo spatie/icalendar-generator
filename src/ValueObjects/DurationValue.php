@@ -30,8 +30,10 @@ class DurationValue
     {
         $value = $this->interval->invert ? '-P' : 'P';
 
-        if ($this->interval->d > 0) {
-            $value .= "{$this->interval->d}D";
+        $days = $this->resolveDays();
+
+        if ($days > 0) {
+            $value .= "{$days}D";
         }
 
         if ($this->interval->s > 0 || $this->interval->i > 0 || $this->interval->h > 0) {
@@ -55,5 +57,17 @@ class DurationValue
         }
 
         return $value;
+    }
+
+    /**
+     * A duration has no unit for months and years. DateTime::diff() also provides the total number of days.
+     */
+    protected function resolveDays(): int
+    {
+        if (($this->interval->y !== 0 || $this->interval->m !== 0) && $this->interval->days !== false) {
+            return $this->interval->days;
+        }
+
+        return $this->interval->d;
     }
 }
