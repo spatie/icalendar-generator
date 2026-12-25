@@ -33,3 +33,15 @@ test('it can use a regular string as duration', function () {
 
     assertEquals('PT5M', $value->format());
 });
+
+test('it uses the total number of days of a difference between dates', function (string $start, string $end, string $expected) {
+    $interval = (new DateTime($start))->diff(new DateTime($end));
+
+    assertEquals($expected, DurationValue::create($interval)->format());
+})->with([
+    'less than a month' => ['2026-01-01', '2026-01-20', 'P19D'],
+    'more than a month' => ['2026-01-01', '2026-02-10', 'P40D'],
+    'exactly one year' => ['2026-01-01', '2027-01-01', 'P365D'],
+    'with a time' => ['2026-01-01 09:00', '2026-03-05 10:30', 'P63DT1H30M'],
+    'negative' => ['2026-02-10', '2026-01-01', '-P40D'],
+]);
