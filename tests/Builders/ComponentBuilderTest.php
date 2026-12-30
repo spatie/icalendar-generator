@@ -85,6 +85,61 @@ test('it will chip a line when it becomes too long', function () {
     );
 });
 
+test('it does not cut multi-byte characters when chipping a line', function () {
+    $payload = ComponentPayload::create('VTEST');
+
+    $payload->property(new DummyProperty('location', str_repeat('é', 31).str_repeat('漢', 30)));
+
+    $builder = new ComponentBuilder($payload);
+
+    assertEquals(
+        implode("\r\n", [
+            'BEGIN:VTEST',
+            'location:'.str_repeat('é', 31).'漢',
+            ' '.str_repeat('漢', 24),
+            ' '.str_repeat('漢', 5),
+            'END:VTEST',
+        ]),
+        $builder->build()
+    );
+});
+
+test('it counts the leading space of a chipped line', function () {
+    $payload = ComponentPayload::create('VTEST');
+
+    $payload->property(new DummyProperty('location', str_repeat('a', 66 + 75)));
+
+    assertEquals(
+        implode("\r\n", [
+            'BEGIN:VTEST',
+            'location:'.str_repeat('a', 66),
+            ' '.str_repeat('a', 74),
+            ' a',
+            'END:VTEST',
+        ]),
+        (new ComponentBuilder($payload))->build()
+    );
+});
+
+test('it can chip a very long line quickly', function () {
+    $payload = ComponentPayload::create('VTEST');
+
+    $value = base64_encode(random_bytes(2_000_000));
+
+    $payload->property(new DummyProperty('attach', $value));
+
+    $builder = new ComponentBuilder($payload);
+
+    $start = microtime(true);
+
+    $built = $builder->build();
+
+    // Takes a fraction of a second, but takes much longer when every chipped line copies the rest of the value
+    expect(microtime(true) - $start)->toBeLessThan(5);
+
+    expect(str_replace("\r\n ", '', $built))->toBe("BEGIN:VTEST\r\nattach:{$value}\r\nEND:VTEST");
+});
+
 test('it keeps the order of lines with multiple properties and sub-components', function () {
     $payload = ComponentPayload::create('VTEST');
 

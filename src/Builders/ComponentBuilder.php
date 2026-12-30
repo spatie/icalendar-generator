@@ -93,15 +93,21 @@ class ComponentBuilder
     {
         $chippedLines = [];
 
-        while (strlen($line) > 0) {
-            if (strlen($line) > 75) {
-                $chippedLines[] = mb_strcut($line, 0, 75, 'utf-8');
-                $line = ' '.mb_strcut($line, 75, strlen($line), 'utf-8');
-            } else {
-                $chippedLines[] = $line;
+        $length = strlen($line);
+        $offset = 0;
+        $indent = '';
 
-                break;
-            }
+        while ($length - $offset > 75 - strlen($indent)) {
+            // Cut from a small piece, copying the whole remainder for each line is slow for long values like attachments
+            $chippedLine = mb_strcut($indent.substr($line, $offset, 80), 0, 75, 'utf-8');
+
+            $chippedLines[] = $chippedLine;
+            $offset += strlen($chippedLine) - strlen($indent);
+            $indent = ' ';
+        }
+
+        if ($offset < $length) {
+            $chippedLines[] = $indent.substr($line, $offset);
         }
 
         return $chippedLines;
