@@ -1,5 +1,6 @@
 <?php
 
+use Spatie\IcalendarGenerator\Components\Alert;
 use Spatie\IcalendarGenerator\Components\Todo;
 use Spatie\IcalendarGenerator\Enums\ParticipationStatus;
 use Spatie\IcalendarGenerator\Enums\RecurrenceFrequency;
@@ -68,6 +69,39 @@ test('it can add an organizer and attendees to a todo', function () {
             new CalendarAddress('alice@example.com', 'Alice', ParticipationStatus::Accepted),
             new CalendarAddress('bob@example.com', 'Bob')
         );
+});
+
+test('it triggers an alert before the due date when a todo has no start date', function () {
+    $output = Todo::create('Pay the invoice')
+        ->alertMinutesBefore(15)
+        ->alert(Alert::minutesBeforeStart(30))
+        ->dueAt(new DateTime('2024-06-03 12:00'))
+        ->toString();
+
+    expect($output)
+        ->toContain('TRIGGER;RELATED=END:-PT15M')
+        ->toContain('TRIGGER;RELATED=END:-PT30M');
+});
+
+test('it triggers an alert before the start date when a todo has one', function () {
+    $output = Todo::create('Pay the invoice')
+        ->alertMinutesBefore(15)
+        ->startsAt(new DateTime('2024-06-03 09:00'))
+        ->dueAt(new DateTime('2024-06-03 12:00'))
+        ->toString();
+
+    expect($output)->toContain('TRIGGER:-PT15M');
+});
+
+test('it does not change the alert that is added to a todo without a start date', function () {
+    $alert = Alert::minutesBeforeStart(15, 'Pay the invoice');
+
+    Todo::create('Pay the invoice')
+        ->dueAt(new DateTime('2024-06-03 12:00'))
+        ->alert($alert)
+        ->toString();
+
+    expect($alert->toString())->toContain('TRIGGER:-PT15M');
 });
 
 test('it writes the end of a todo recurrence rule in utc when the start has a timezone', function () {

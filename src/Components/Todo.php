@@ -303,6 +303,20 @@ class Todo extends Component implements HasTimezones
         return $this;
     }
 
+    protected function resolveAlerts(ComponentPayload $payload): self
+    {
+        $alerts = $this->alerts;
+
+        if ($this->starts === null && $this->due !== null) {
+            // A trigger relative to the start requires a DTSTART (RFC 5545 3.8.6.3)
+            $alerts = array_map(fn (Alert $alert) => $alert->relatedToEnd(), $alerts);
+        }
+
+        $payload->subComponent(...$alerts);
+
+        return $this;
+    }
+
     protected function validate(): void
     {
         if ($this->duration && $this->due) {
