@@ -109,6 +109,22 @@ class Alert extends Component
     }
 
     /**
+     * Get a copy that triggers relative to the end when this alert triggers relative to the start
+     *
+     * @internal
+     */
+    public function relatedToEnd(): Alert
+    {
+        $alert = clone $this;
+
+        if ($alert->triggerMode === self::TRIGGER_START) {
+            $alert->triggerMode = self::TRIGGER_END;
+        }
+
+        return $alert;
+    }
+
+    /**
      * @deprecated An absolute trigger is always written in UTC, this method has no effect.
      */
     public function withoutTimezone(): Alert

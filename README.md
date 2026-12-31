@@ -636,6 +636,14 @@ Todo::create()
 
 A todo can have a due date or a duration, but not both.
 
+When a todo has a due date but no start date, an alert before the start is triggered before the due date:
+
+```php
+Todo::create('Pay the invoice')
+    ->dueAt(new DateTime('2023-12-31 12:00:00'))
+    ->alertMinutesBefore(15, 'The invoice is due in 15 minutes');
+```
+
 A todo can have a completion date:
 
 ```php
