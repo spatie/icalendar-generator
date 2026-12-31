@@ -73,8 +73,8 @@ test('it can add an organizer and attendees to a todo', function () {
 
 test('it triggers an alert before the due date when a todo has no start date', function () {
     $output = Todo::create('Pay the invoice')
-        ->alertMinutesBefore(15)
-        ->alert(Alert::minutesBeforeStart(30))
+        ->alertMinutesBefore(15, 'The invoice is due in 15 minutes')
+        ->alert(Alert::minutesBeforeStart(30, 'The invoice is due in 30 minutes'))
         ->dueAt(new DateTime('2024-06-03 12:00'))
         ->toString();
 
@@ -85,7 +85,7 @@ test('it triggers an alert before the due date when a todo has no start date', f
 
 test('it triggers an alert before the start date when a todo has one', function () {
     $output = Todo::create('Pay the invoice')
-        ->alertMinutesBefore(15)
+        ->alertMinutesBefore(15, 'Work on the invoice starts in 15 minutes')
         ->startsAt(new DateTime('2024-06-03 09:00'))
         ->dueAt(new DateTime('2024-06-03 12:00'))
         ->toString();
