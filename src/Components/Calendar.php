@@ -9,6 +9,7 @@ use Spatie\IcalendarGenerator\ComponentPayload;
 use Spatie\IcalendarGenerator\Properties\DurationProperty;
 use Spatie\IcalendarGenerator\Properties\Parameter;
 use Spatie\IcalendarGenerator\Properties\TextProperty;
+use Spatie\IcalendarGenerator\Properties\UriProperty;
 use Spatie\IcalendarGenerator\Timezones\HasTimezones;
 use Spatie\IcalendarGenerator\Timezones\TimezoneRangeCollection;
 use Spatie\IcalendarGenerator\Timezones\TimezoneTransition;
@@ -206,7 +207,7 @@ class Calendar extends Component implements HasTimezones
         }
 
         if ($this->source) {
-            $payload->property(TextProperty::create('SOURCE', $this->source)->addParameter(new Parameter('VALUE', 'URI')));
+            $payload->property(UriProperty::create('SOURCE', $this->source)->withoutValidation()->addParameter(new Parameter('VALUE', 'URI')));
         }
 
         if ($this->refreshInterval) {

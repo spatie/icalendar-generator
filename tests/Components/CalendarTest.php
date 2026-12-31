@@ -143,6 +143,22 @@ test('a source can be set', function () {
         ->expectParameterValue('VALUE', 'URI');
 });
 
+test('a source is written without escaping', function () {
+    $output = Calendar::create()
+        ->source('https://example.org/cal?ids=1,2;v=1')
+        ->get();
+
+    expect(explode("\r\n", $output))->toContain('SOURCE;VALUE=URI:https://example.org/cal?ids=1,2;v=1');
+});
+
+test('line breaks in a source are written as \n', function (string $lineBreak) {
+    $output = Calendar::create()
+        ->source("https://example.org/a{$lineBreak}b")
+        ->get();
+
+    expect(explode("\r\n", $output))->toContain('SOURCE;VALUE=URI:https://example.org/a\nb');
+})->with(["\r\n", "\r", "\n"]);
+
 test('it will automatically add multiple timezone components (through Carbon)', function () {
     Carbon::setTestNow(new CarbonImmutable('1 august 2020'));
 

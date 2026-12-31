@@ -38,6 +38,14 @@ test('it can set an url', function () {
         ->expectPropertyValue('TZURL', 'https://spatie.be');
 });
 
+test('it writes an url without escaping', function () {
+    $output = Timezone::create('Europe/Brussels')
+        ->url('https://example.org/tz?ids=1,2;v=1')
+        ->toString();
+
+    expect(explode("\r\n", $output))->toContain('TZURL:https://example.org/tz?ids=1,2;v=1');
+});
+
 test('it can add timezone entries', function () {
     $payload = Timezone::create('Europe/Brussels')
         ->entry(createTimezoneEntry())
