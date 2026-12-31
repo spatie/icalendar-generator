@@ -6,6 +6,7 @@ use DateTimeInterface;
 use Spatie\IcalendarGenerator\ComponentPayload;
 use Spatie\IcalendarGenerator\Properties\DateTimeProperty;
 use Spatie\IcalendarGenerator\Properties\TextProperty;
+use Spatie\IcalendarGenerator\Properties\UriProperty;
 use Spatie\IcalendarGenerator\ValueObjects\DateTimeValue;
 
 class Timezone extends Component
@@ -80,7 +81,7 @@ class Timezone extends Component
             ->property(TextProperty::create('TZID', $this->identifier));
 
         if ($this->url) {
-            $payload->property(TextProperty::create('TZURL', $this->url));
+            $payload->property(UriProperty::create('TZURL', $this->url)->withoutValidation());
         }
 
         if ($this->lastModified) {
